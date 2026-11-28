@@ -19,6 +19,7 @@ import {
   type EventParticipant,
 } from "@/lib/tickets/service";
 import type { EventItem } from "@/lib/data/events";
+import { Modal } from "@/components/ui/modal";
 
 const CATEGORIES = [
   "Festival", "Musica Live", "DJ Set", "Degustazione", "Speciale", "Cocktail",
@@ -73,6 +74,9 @@ export function EventsManager() {
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [declineMessage, setDeclineMessage] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EventItem | null>(null);
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
+  const [deleting, setDeleting] = useState(false);
 
   async function load() {
     if (!user) return;
@@ -149,15 +153,22 @@ export function EventsManager() {
     }
   }
 
-  async function handleDelete(e: EventItem) {
-    const count = participants[e.id] ?? 0;
-    const firstMessage = count > 0
-      ? `"${e.title}" ha ${count} ${count === 1 ? "richiesta" : "richieste"} di prenotazione collegate. Eliminando l'evento, verranno cancellate per sempre insieme ad esso.`
-      : `Eliminare "${e.title}"?`;
-    if (!confirm(firstMessage)) return;
-    if (!confirm("Sei sicuro? L'operazione non si può annullare.")) return;
-    await deleteEvent(e.id);
-    await load();
+  function handleDelete(e: EventItem) {
+    setDeleteTarget(e);
+    setDeleteStep(1);
+  }
+
+  async function confirmDeleteEvent() {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteEvent(deleteTarget.id);
+      await load();
+      setDeleteTarget(null);
+      setDeleteStep(1);
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function toggleRequests(e: EventItem) {
@@ -461,6 +472,48 @@ export function EventsManager() {
           </table>
         )}
       </div>
+
+      <Modal
+        open={!!deleteTarget}
+        onClose={() => { setDeleteTarget(null); setDeleteStep(1); }}
+        title={deleteStep === 1 ? "Eliminare l'evento?" : "Sei sicuro?"}
+      >
+        {deleteTarget && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            {deleteStep === 1 ? (
+              <>
+                <p style={{ margin: 0, fontSize: "0.92rem" }}>
+                  {(participants[deleteTarget.id] ?? 0) > 0
+                    ? <>"{deleteTarget.title}" ha <strong>{participants[deleteTarget.id]}</strong> {participants[deleteTarget.id] === 1 ? "richiesta" : "richieste"} di prenotazione collegate. Eliminando l'evento, verranno cancellate per sempre insieme ad esso.</>
+                    : <>Eliminare &ldquo;{deleteTarget.title}&rdquo;?</>}
+                </p>
+                <div style={{ display: "flex", gap: "0.6rem", justifyContent: "flex-end" }}>
+                  <button type="button" className="mbk-action-btn" onClick={() => setDeleteTarget(null)}>Annulla</button>
+                  <button type="button" className="dash-action-btn dash-action-btn--reject" onClick={() => setDeleteStep(2)}>Continua</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#c0392b" }}>
+                  Sei sicuro? L'operazione non si può annullare.
+                </p>
+                <div style={{ display: "flex", gap: "0.6rem", justifyContent: "flex-end" }}>
+                  <button type="button" className="mbk-action-btn" onClick={() => setDeleteStep(1)}>Indietro</button>
+                  <button
+                    type="button"
+                    className="dash-action-btn dash-action-btn--reject"
+                    style={{ background: "#c0392b", color: "#fff", borderColor: "#c0392b" }}
+                    disabled={deleting}
+                    onClick={confirmDeleteEvent}
+                  >
+                    {deleting ? "Eliminazione…" : "Elimina definitivamente"}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
