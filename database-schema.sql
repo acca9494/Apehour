@@ -1617,23 +1617,11 @@ CREATE POLICY "pickup_orders: owner update status"
 -- (vista restaurants_public unica, definita sopra subito dopo la tabella restaurants:
 --  is_active + is_verified, con fallback copertina dalla galleria se non impostata)
 
--- Slot disponibili (solo futuri e attivi)
-CREATE OR REPLACE VIEW public.available_slots AS
-SELECT
-  s.id,
-  s.restaurant_id,
-  s.date,
-  s.start_time,
-  s.end_time,
-  s.available_seats,
-  s.total_seats,
-  s.discount_percent,
-  s.label,
-  ROUND((s.available_seats::NUMERIC / NULLIF(s.total_seats, 0)) * 100) AS occupancy_percent
-FROM public.availability_slots s
-WHERE s.is_active = TRUE
-  AND s.date >= CURRENT_DATE
-  AND s.available_seats > 0;
+-- La vista public.available_slots (su availability_slots, tabella legacy mai
+-- letta dal codice live — la disponibilità reale viene da availability_schedules,
+-- vedi src/lib/availability/service.ts) è stata rimossa perché inutilizzata e
+-- segnalata come "Security Definer View" dal linter di Supabase senza alcun
+-- beneficio: DROP VIEW IF EXISTS public.available_slots;
 
 
 -- ═══════════════════════════════════════════════════════════════════════════
