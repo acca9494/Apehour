@@ -1098,6 +1098,34 @@ CREATE TRIGGER trg_on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- Sincronizza profiles.role -> auth.users.raw_user_meta_data.role, nell'altro
+-- verso rispetto a handle_new_user. Serve perché l'app lato client legge il
+-- ruolo dai metadata della sessione Auth (JWT), non dalla tabella profiles:
+-- se profiles.role viene cambiato (sempre e solo con la service role, vedi
+-- protect_profile_role sopra) senza toccare i metadata, l'utente resta
+-- "cliente" lato app anche se nel database è "commerciante" — bug reale
+-- successo per due locali creati/corretti a mano (Freeda Mood, Freeda Roma)
+-- più l'account di test. Questo trigger lo rende impossibile da ripetere,
+-- qualunque sia la strada con cui profiles.role viene scritto.
+CREATE OR REPLACE FUNCTION public.sync_role_to_auth_metadata()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  UPDATE auth.users
+  SET raw_user_meta_data = COALESCE(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('role', NEW.role)
+  WHERE id = NEW.id;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_sync_role_to_auth_metadata
+  AFTER INSERT OR UPDATE OF role ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.sync_role_to_auth_metadata();
+
 
 -- ═══════════════════════════════════════════════════════════════════════════
 --  ROW LEVEL SECURITY (RLS)
