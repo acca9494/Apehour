@@ -310,7 +310,15 @@ export function HeroSearchForm() {
   return (
     <form className="hero-search" onSubmit={onSubmit}>
 
-      <SearchDropdown label={t.heroSearch.where}   FieldIcon={MapPinIcon} options={cityOptions}  value={city}   onChange={setCity}   />
+      <div className="hero-search__field hero-search__field--static">
+        <span className="hero-search__icon">
+          <MapPinIcon aria-hidden="true" />
+        </span>
+        <span className="hero-search__copy">
+          <span className="hero-search__label">{t.heroSearch.where}</span>
+          <span className="hero-search__value">{t.heroSearch.allItaly}</span>
+        </span>
+      </div>
       <div className="hero-search__divider" />
       <CalendarDropdown value={date} onChange={setDate} />
       <div className="hero-search__divider" />
