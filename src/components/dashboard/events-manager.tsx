@@ -141,9 +141,14 @@ export function EventsManager() {
     }
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm("Eliminare questo evento?")) return;
-    await deleteEvent(id);
+  async function handleDelete(e: EventItem) {
+    const count = participants[e.id] ?? 0;
+    const firstMessage = count > 0
+      ? `"${e.title}" ha ${count} ${count === 1 ? "richiesta" : "richieste"} di prenotazione collegate. Eliminando l'evento, verranno cancellate per sempre insieme ad esso.`
+      : `Eliminare "${e.title}"?`;
+    if (!confirm(firstMessage)) return;
+    if (!confirm("Sei sicuro? L'operazione non si può annullare.")) return;
+    await deleteEvent(e.id);
     await load();
   }
 
@@ -356,7 +361,7 @@ export function EventsManager() {
                           Gestisci richieste{expandedEventId === e.id ? " ▲" : " ▼"}
                         </button>
                         <button type="button" className="mbk-action-btn" onClick={() => openEdit(e)}>Modifica</button>
-                        <button type="button" className="dash-action-btn dash-action-btn--reject" onClick={() => handleDelete(e.id)}>Elimina</button>
+                        <button type="button" className="dash-action-btn dash-action-btn--reject" onClick={() => handleDelete(e)}>Elimina</button>
                       </div>
                     </td>
                   </tr>
