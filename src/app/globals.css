@@ -5490,6 +5490,7 @@ body:has(.search-page--map) > main {
 .booking-flow__intro {
   margin-bottom: 2.5rem;
 }
+.booking-flow__intro .eyebrow { margin-bottom: 0.6rem; }
 .booking-flow__intro h1 { font-size: 2rem; margin-bottom: 0.35rem; }
 .booking-flow__intro > p { color: var(--text-3); margin: 0; }
 .booking-flow__modify-note { margin-top: 0.75rem !important; font-size: 0.82rem; color: var(--gold-dk) !important; background: var(--gold-soft); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; }
@@ -9146,6 +9147,8 @@ body:has(.search-page--map) > main {
   .menu-toggle        { display: none; }
   .bottom-nav { display: flex; }
   .mobile-city-bar    { display: block; }
+  .booking-flow { padding-top: 1.25rem; }
+  .booking-flow__intro { margin-bottom: 1.5rem; }
   .booking3-layout { grid-template-columns: 1fr; gap: 1.25rem; }
   .booking-card { padding: 1.25rem; }
   .checkout-summary { position: static; padding: 1.25rem; }
