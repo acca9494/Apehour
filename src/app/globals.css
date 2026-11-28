@@ -6080,6 +6080,7 @@ body:has(.search-page--map) > main {
 
 /* KPI cards */
 .dash-overview__search { margin-bottom: 1.5rem; }
+.dash-overview__cta--mobile-toggle { display: none; }
 .dash-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -9555,8 +9556,6 @@ body:has(.search-page--map) > main {
     padding: 1rem;
   }
 
-  .dash-overview__search--full { display: none; }
-
   /* Overview header: stack */
   .dash-overview__header {
     flex-direction: column;
@@ -9564,6 +9563,19 @@ body:has(.search-page--map) > main {
     gap: 0.75rem;
   }
   .dash-overview__cta { width: 100%; }
+  .dash-overview__cta--mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+  .dash-overview__cta-chevron { width: 16px; height: 16px; transition: transform 180ms ease; }
+  .dash-overview__cta--mobile-toggle.is-open .dash-overview__cta-chevron { transform: rotate(180deg); }
+  .dash-overview__search {
+    display: none;
+    margin-top: 1rem;
+  }
+  .dash-overview__search--open { display: block; }
 
   /* ── MERCHANT DASHBOARD MOBILE ──────────────────── */
 

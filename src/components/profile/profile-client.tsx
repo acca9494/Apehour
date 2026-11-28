@@ -9,20 +9,10 @@ import type { ClientBooking } from "@/lib/bookings/types";
 import { HeroSearchForm } from "@/components/search/hero-search-form";
 import type { SVGProps } from "react";
 
-function PinIcon(props: SVGProps<SVGSVGElement>) {
+function ChevronDownIcon(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z" />
-      <circle cx="12" cy="10" r="2.3" />
-    </svg>
-  );
-}
-
-function SearchIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m21 21-4.35-4.35" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="m6 9 6 6 6-6" />
     </svg>
   );
 }
@@ -97,6 +87,7 @@ export function ProfileClient() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<ClientBooking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -130,30 +121,19 @@ export function ProfileClient() {
           <p className="dash-overview__date">{todayLabel()}</p>
           <h1 className="dash-overview__title">Bentornato, {firstName}</h1>
         </div>
-        <ClayLink href="/search" variant="secondary" className="dash-overview__cta">
-          Prenota ora
-        </ClayLink>
+        <button
+          type="button"
+          className={`clay-button clay-button--secondary dash-overview__cta dash-overview__cta--mobile-toggle${mobileSearchOpen ? " is-open" : ""}`}
+          onClick={() => setMobileSearchOpen((v) => !v)}
+        >
+          Scopri nuove esperienze
+          <ChevronDownIcon className="dash-overview__cta-chevron" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Desktop/tablet: form di ricerca completo come nell'hero della home */}
-      <div className="dash-overview__search dash-overview__search--full">
+      {/* Desktop/tablet: form sempre visibile. Mobile: si apre/chiude col bottone sopra. */}
+      <div className={`dash-overview__search${mobileSearchOpen ? " dash-overview__search--open" : ""}`}>
         <HeroSearchForm />
-      </div>
-
-      {/* Mobile: stessa striscia compatta città + ricerca dell'header in home */}
-      <div className="dash-overview__search dash-overview__search--strip mobile-city-bar">
-        <div className="mobile-city-bar__inner">
-          <div className="mobile-city-wrap">
-            <button className="mobile-city-btn" type="button" disabled>
-              <PinIcon className="mobile-city-btn__icon" aria-hidden="true" />
-              <span>Tutto il Lazio</span>
-            </button>
-          </div>
-          <Link href="/search" className="mobile-search-btn">
-            <SearchIcon className="mobile-search-btn__icon" aria-hidden="true" />
-            <span>Cerca aperitivi vicino a te</span>
-          </Link>
-        </div>
       </div>
 
       {/* KPI strip */}
