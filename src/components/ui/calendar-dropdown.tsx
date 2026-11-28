@@ -51,6 +51,15 @@ export function CalendarDropdown({ value, onChange, compact = false, rangeEnd, o
     return () => document.removeEventListener("mousedown", handler);
   }, [open, close]);
 
+  // Chiude al primo scroll: le coordinate (position:fixed, modalità non
+  // compatta) sono calcolate solo all'apertura e non seguono lo scroll.
+  useEffect(() => {
+    if (!open) return;
+    function handleScroll() { close(); }
+    window.addEventListener("scroll", handleScroll, true);
+    return () => window.removeEventListener("scroll", handleScroll, true);
+  }, [open, close]);
+
   function prevMonth() {
     if (viewMonth === 0) { setViewMonth(11); setViewYear((y) => y - 1); }
     else setViewMonth((m) => m - 1);

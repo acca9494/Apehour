@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth/context";
 import { getMyRestaurant, type RestaurantRow } from "@/lib/restaurants/service";
 import { slugify, todayInputValue } from "@/lib/utils";
@@ -18,7 +18,6 @@ import {
   updateTicketRequestStatus,
   type EventParticipant,
 } from "@/lib/tickets/service";
-import { Modal } from "@/components/ui/modal";
 import type { EventItem } from "@/lib/data/events";
 
 const CATEGORIES = [
@@ -67,10 +66,12 @@ export function EventsManager() {
   const [eventTime, setEventTime] = useState("18:00");
   const [eventCity, setEventCity] = useState(CITIES[0]!);
   const [eventZone, setEventZone] = useState("");
-  const [viewingEvent, setViewingEvent] = useState<EventItem | null>(null);
+  const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
   const [viewingList, setViewingList] = useState<EventParticipant[]>([]);
   const [viewingLoading, setViewingLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [decliningId, setDecliningId] = useState<string | null>(null);
+  const [declineMessage, setDeclineMessage] = useState("");
 
   async function load() {
     if (!user) return;
@@ -146,8 +147,13 @@ export function EventsManager() {
     await load();
   }
 
-  async function openParticipants(e: EventItem) {
-    setViewingEvent(e);
+  async function toggleRequests(e: EventItem) {
+    if (expandedEventId === e.id) {
+      setExpandedEventId(null);
+      return;
+    }
+    setExpandedEventId(e.id);
+    setDecliningId(null);
     setViewingLoading(true);
     try {
       setViewingList(await getEventParticipants(e.id));
@@ -156,17 +162,43 @@ export function EventsManager() {
     }
   }
 
-  async function handleRequestStatus(id: string, status: "confirmed" | "cancelled") {
+  async function refreshCount(eventId: string) {
+    const counts = await getParticipantsForEvent(eventId);
+    setParticipants((prev) => ({ ...prev, [eventId]: counts }));
+  }
+
+  async function handleAccept(id: string) {
     setUpdatingId(id);
     try {
-      await updateTicketRequestStatus(id, status);
-      setViewingList((prev) => prev.map((p) => (p.id === id ? { ...p, status } : p)));
-      if (viewingEvent) {
-        const counts = await getParticipantsForEvent(viewingEvent.id);
-        setParticipants((prev) => ({ ...prev, [viewingEvent.id]: counts }));
-      }
+      await updateTicketRequestStatus(id, "confirmed");
+      setViewingList((prev) => prev.map((p) => (p.id === id ? { ...p, status: "confirmed" } : p)));
+      if (expandedEventId) await refreshCount(expandedEventId);
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  function startDecline(id: string) {
+    setDecliningId(id);
+    setDeclineMessage("");
+  }
+
+  async function confirmDecline(id: string) {
+    setUpdatingId(id);
+    try {
+      await updateTicketRequestStatus(id, "cancelled");
+      // Fire-and-forget: non deve bloccare l'interfaccia se l'email fallisce.
+      fetch("/api/ticket-decline-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId: id, message: declineMessage }),
+      }).catch(() => {});
+      setViewingList((prev) => prev.map((p) => (p.id === id ? { ...p, status: "cancelled" } : p)));
+      if (expandedEventId) await refreshCount(expandedEventId);
+    } finally {
+      setUpdatingId(null);
+      setDecliningId(null);
+      setDeclineMessage("");
     }
   }
 
@@ -307,92 +339,111 @@ export function EventsManager() {
             </thead>
             <tbody>
               {events.map((e) => (
-                <tr key={e.id}>
-                  <td>
-                    <button
-                      type="button"
-                      className="dash-table__name"
-                      style={{ background: "none", border: "none", padding: 0, cursor: "pointer", color: "inherit", textDecoration: "underline", textAlign: "left" }}
-                      onClick={() => openParticipants(e)}
-                    >
-                      {e.title}
-                    </button>
-                  </td>
-                  <td className="dash-table__muted">{e.date}</td>
-                  <td className="dash-table__muted">{e.category}</td>
-                  <td className="dash-table__muted">{e.price}</td>
-                  <td className="dash-table__center">{participants[e.id] ?? 0}</td>
-                  <td>
-                    <div style={{ display: "flex", gap: "0.4rem", justifyContent: "flex-end" }}>
-                      <button type="button" className="mbk-action-btn" onClick={() => openEdit(e)}>Modifica</button>
-                      <button type="button" className="dash-action-btn dash-action-btn--reject" onClick={() => handleDelete(e.id)}>Elimina</button>
-                    </div>
-                  </td>
-                </tr>
+                <Fragment key={e.id}>
+                  <tr>
+                    <td><span className="dash-table__name">{e.title}</span></td>
+                    <td className="dash-table__muted">{e.date}</td>
+                    <td className="dash-table__muted">{e.category}</td>
+                    <td className="dash-table__muted">{e.price}</td>
+                    <td className="dash-table__center">{participants[e.id] ?? 0}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.4rem", justifyContent: "flex-end" }}>
+                        <button
+                          type="button"
+                          className={`mbk-action-btn${expandedEventId === e.id ? " is-active" : ""}`}
+                          onClick={() => toggleRequests(e)}
+                        >
+                          Gestisci richieste{expandedEventId === e.id ? " ▲" : " ▼"}
+                        </button>
+                        <button type="button" className="mbk-action-btn" onClick={() => openEdit(e)}>Modifica</button>
+                        <button type="button" className="dash-action-btn dash-action-btn--reject" onClick={() => handleDelete(e.id)}>Elimina</button>
+                      </div>
+                    </td>
+                  </tr>
+                  {expandedEventId === e.id && (
+                    <tr>
+                      <td colSpan={6} style={{ background: "var(--bg-2, #FAFAF7)", padding: 0 }}>
+                        <div className="event-requests-panel">
+                          {viewingLoading ? (
+                            <p className="dash-empty">Caricamento…</p>
+                          ) : viewingList.length === 0 ? (
+                            <p className="dash-empty">Nessuna richiesta ancora per questo evento.</p>
+                          ) : (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
+                              {viewingList.map((p) => (
+                                <div key={p.id} className="event-requests-panel__row">
+                                  <div style={{ minWidth: 0 }}>
+                                    <strong style={{ display: "block", fontSize: "0.9rem" }}>{p.buyerName}</strong>
+                                    <span style={{ display: "block", fontSize: "0.8rem", opacity: 0.7 }}>{p.buyerEmail}</span>
+                                    {p.buyerPhone && <span style={{ display: "block", fontSize: "0.8rem", opacity: 0.7 }}>{p.buyerPhone}</span>}
+                                    <span style={{ display: "block", fontSize: "0.78rem", opacity: 0.55, marginTop: "0.2rem" }}>
+                                      {p.quantity} {p.quantity === 1 ? "posto" : "posti"} · {p.ticketRef}
+                                    </span>
+                                  </div>
+                                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                                    <span className={`dash-badge dash-badge--${p.status === "confirmed" ? "confirmed" : p.status === "cancelled" ? "cancelled" : "pending"}`}>
+                                      {p.status === "confirmed" ? "Confermata" : p.status === "cancelled" ? "Annullata" : "In attesa"}
+                                    </span>
+                                    {p.buyerPhone && (
+                                      <a href={`tel:${p.buyerPhone}`} className="mbk-action-btn">📞 Chiama</a>
+                                    )}
+                                    {p.status === "pending" && (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="dash-action-btn dash-action-btn--confirm"
+                                          disabled={updatingId === p.id}
+                                          onClick={() => handleAccept(p.id)}
+                                        >
+                                          {updatingId === p.id ? "…" : "Accetta"}
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="dash-action-btn dash-action-btn--reject"
+                                          disabled={updatingId === p.id}
+                                          onClick={() => startDecline(p.id)}
+                                        >
+                                          Disdici
+                                        </button>
+                                      </>
+                                    )}
+                                  </div>
+                                  {decliningId === p.id && (
+                                    <div className="event-requests-panel__decline">
+                                      <textarea
+                                        value={declineMessage}
+                                        onChange={(ev) => setDeclineMessage(ev.target.value)}
+                                        placeholder="Scrivi un messaggio per il cliente (facoltativo) — es. motivo, data alternativa…"
+                                        rows={2}
+                                        maxLength={500}
+                                      />
+                                      <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
+                                        <button type="button" className="mbk-action-btn" onClick={() => setDecliningId(null)}>Annulla</button>
+                                        <button
+                                          type="button"
+                                          className="dash-action-btn dash-action-btn--reject"
+                                          disabled={updatingId === p.id}
+                                          onClick={() => confirmDecline(p.id)}
+                                        >
+                                          {updatingId === p.id ? "…" : "Invia e disdici"}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
         )}
       </div>
-
-      <Modal
-        open={!!viewingEvent}
-        onClose={() => setViewingEvent(null)}
-        title={viewingEvent ? `Prenotazioni — ${viewingEvent.title}` : "Prenotazioni"}
-        wide
-      >
-        {viewingLoading ? (
-          <p className="dash-empty">Caricamento…</p>
-        ) : viewingList.length === 0 ? (
-          <p className="dash-empty">Nessuna richiesta ancora per questo evento.</p>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-            {viewingList.map((p) => (
-              <div
-                key={p.id}
-                style={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem",
-                  padding: "0.75rem 0.9rem", border: "1px solid var(--border, #e5e3dc)", borderRadius: 12,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <strong style={{ display: "block", fontSize: "0.9rem" }}>{p.buyerName}</strong>
-                  <span style={{ display: "block", fontSize: "0.8rem", opacity: 0.7 }}>{p.buyerEmail}</span>
-                  {p.buyerPhone && <span style={{ display: "block", fontSize: "0.8rem", opacity: 0.7 }}>{p.buyerPhone}</span>}
-                  <span style={{ display: "block", fontSize: "0.78rem", opacity: 0.55, marginTop: "0.2rem" }}>
-                    {p.quantity} {p.quantity === 1 ? "posto" : "posti"} · {p.ticketRef}
-                  </span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0 }}>
-                  <span className={`dash-badge dash-badge--${p.status === "confirmed" ? "confirmed" : p.status === "cancelled" ? "cancelled" : "pending"}`}>
-                    {p.status === "confirmed" ? "Confermata" : p.status === "cancelled" ? "Annullata" : "In attesa"}
-                  </span>
-                  {p.status === "pending" && (
-                    <>
-                      <button
-                        type="button"
-                        className="dash-action-btn dash-action-btn--confirm"
-                        disabled={updatingId === p.id}
-                        onClick={() => handleRequestStatus(p.id, "confirmed")}
-                      >
-                        {updatingId === p.id ? "…" : "✓"}
-                      </button>
-                      <button
-                        type="button"
-                        className="dash-action-btn dash-action-btn--reject"
-                        disabled={updatingId === p.id}
-                        onClick={() => handleRequestStatus(p.id, "cancelled")}
-                      >
-                        ✕
-                      </button>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

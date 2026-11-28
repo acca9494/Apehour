@@ -6463,6 +6463,9 @@ body:has(.search-page--map) > main {
 .dash-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .mbk-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   padding: 0.28rem 0.65rem;
   border-radius: var(--radius-sm);
   font-size: 0.72rem;
@@ -6471,9 +6474,42 @@ body:has(.search-page--map) > main {
   border: 1.5px solid var(--border-2);
   background: var(--bg-3);
   color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
 }
 .mbk-action-btn:hover { border-color: var(--gold); color: var(--gold-dk); background: var(--gold-soft); }
 .mbk-action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.mbk-action-btn.is-active { border-color: var(--gold); color: var(--gold-dk); background: var(--gold-soft); }
+
+/* Pannello richieste evento (inline, al posto di un popup) */
+.event-requests-panel { padding: 1rem 1.25rem; }
+.event-requests-panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.event-requests-panel__decline {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.event-requests-panel__decline textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
 
 /* Quick actions */
 .dash-quick-grid {

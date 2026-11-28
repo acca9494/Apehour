@@ -87,6 +87,19 @@ function SearchDropdown({ label, FieldIcon, options, value, onChange }: SearchDr
     return () => document.removeEventListener("mousedown", handler);
   }, [open, close]);
 
+  // Il menu è position:fixed (vedi sotto): le coordinate vengono calcolate
+  // una volta all'apertura e NON seguono lo scroll, quindi se l'utente
+  // scorre mentre è aperto resterebbe fermo sullo schermo staccato dal
+  // campo che invece scorre via con la pagina. Più semplice e prevedibile
+  // chiuderlo appena si scorre, piuttosto che ricalcolare la posizione a
+  // ogni evento di scroll.
+  useEffect(() => {
+    if (!open) return;
+    function handleScroll() { close(); }
+    window.addEventListener("scroll", handleScroll, true);
+    return () => window.removeEventListener("scroll", handleScroll, true);
+  }, [open, close]);
+
   // position:fixed calcolata dal bordo del campo, invece di affidarsi a
   // position:absolute: dentro contenitori con overflow non-visible (es. la
   // dashboard, che scrolla al suo interno) il menu veniva tagliato.
@@ -245,6 +258,15 @@ function TypeDropdownTranslated({ value, onChange, pills, budgetLabel }: {
     }
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
+  }, [open, close]);
+
+  // Chiude al primo scroll: le coordinate (position:fixed) sono calcolate
+  // solo all'apertura e non seguono lo scroll della pagina.
+  useEffect(() => {
+    if (!open) return;
+    function handleScroll() { close(); }
+    window.addEventListener("scroll", handleScroll, true);
+    return () => window.removeEventListener("scroll", handleScroll, true);
   }, [open, close]);
 
   function toggleOpen() {
