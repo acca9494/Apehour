@@ -191,30 +191,33 @@ export function ProfileClient() {
         )}
       </div>
 
-      {/* Stato ordine da ritirare (buzzer virtuale), solo se ce n'è uno attivo */}
-      {activePickupOrder && (
-        <Link
-          href="/profile/ordini"
-          className={`dash-pickup-status${activePickupOrder.status === "pronto" ? " dash-pickup-status--ready" : ""}`}
-        >
-          <span className="dash-pickup-status__icon" aria-hidden="true">
-            {activePickupOrder.status === "pronto" ? "✅" : "🍹"}
-          </span>
-          <span>
-            {activePickupOrder.status === "pronto" ? (
-              <>
-                <strong>Il tuo ordine è pronto!</strong>
-                <p>Puoi ritirarlo da: {activePickupOrder.restaurantName}</p>
-              </>
-            ) : (
-              <>
-                <strong>Ordine in lavorazione</strong>
-                <p>Lo stanno preparando da: {activePickupOrder.restaurantName}</p>
-              </>
-            )}
-          </span>
-        </Link>
-      )}
+      {/* Stato del tuo ordine da ritirare (buzzer virtuale) — sempre visibile */}
+      <Link
+        href="/profile/ordini"
+        className={`dash-pickup-status${activePickupOrder?.status === "pronto" ? " dash-pickup-status--ready" : ""}${!activePickupOrder ? " dash-pickup-status--empty" : ""}`}
+      >
+        <span className="dash-pickup-status__icon" aria-hidden="true">
+          {!activePickupOrder ? "🔔" : activePickupOrder.status === "pronto" ? "✅" : "🍹"}
+        </span>
+        <span>
+          {!activePickupOrder ? (
+            <>
+              <strong>Stato del tuo ordine</strong>
+              <p>Nessun ordine da ritirare al momento.</p>
+            </>
+          ) : activePickupOrder.status === "pronto" ? (
+            <>
+              <strong>Il tuo ordine è pronto!</strong>
+              <p>Puoi ritirarlo da: {activePickupOrder.restaurantName}</p>
+            </>
+          ) : (
+            <>
+              <strong>Ordine in lavorazione</strong>
+              <p>Lo stanno preparando da: {activePickupOrder.restaurantName}</p>
+            </>
+          )}
+        </span>
+      </Link>
 
       {/* Upcoming bookings */}
       <div className="dash-card">
