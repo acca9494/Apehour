@@ -456,7 +456,6 @@ export function BookingFlow() {
 
         {/* ── Sidebar riepilogo ────────────────────────────────────────────── */}
         <aside className="checkout-summary">
-          <p className="eyebrow">{restaurant.cuisine}</p>
           <h2>{restaurant.name}</h2>
           <p style={{ color: "var(--white-50)", fontSize: "0.86rem", margin: "0 0 1rem" }}>
             {restaurant.neighborhood} · {restaurant.city}

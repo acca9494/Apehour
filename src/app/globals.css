@@ -9147,7 +9147,7 @@ body:has(.search-page--map) > main {
   .menu-toggle        { display: none; }
   .bottom-nav { display: flex; }
   .mobile-city-bar    { display: block; }
-  .booking-flow { padding-top: 1.25rem; }
+  .booking-flow { padding-top: 0; }
   .booking-flow__intro { margin-bottom: 1.5rem; }
   .booking3-layout { grid-template-columns: 1fr; gap: 1.25rem; }
   .booking-card { padding: 1.25rem; }
