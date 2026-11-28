@@ -73,6 +73,7 @@ type SearchDropdownProps = {
 
 function SearchDropdown({ label, FieldIcon, options, value, onChange }: SearchDropdownProps) {
   const [open, setOpen] = useState(false);
+  const [panelPos, setPanelPos] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const selected = options.find((o) => o.value === value) ?? options[0];
 
@@ -86,16 +87,30 @@ function SearchDropdown({ label, FieldIcon, options, value, onChange }: SearchDr
     return () => document.removeEventListener("mousedown", handler);
   }, [open, close]);
 
+  // position:fixed calcolata dal bordo del campo, invece di affidarsi a
+  // position:absolute: dentro contenitori con overflow non-visible (es. la
+  // dashboard, che scrolla al suo interno) il menu veniva tagliato.
+  function toggleOpen() {
+    setOpen((v) => {
+      const next = !v;
+      if (next && ref.current) {
+        const r = ref.current.getBoundingClientRect();
+        setPanelPos({ top: r.bottom + 10, left: r.left });
+      }
+      return next;
+    });
+  }
+
   return (
     <div
       ref={ref}
       className={`hero-search__field hero-search__field--dropdown${open ? " hero-search__field--open" : ""}`}
-      onClick={() => setOpen((v) => !v)}
+      onClick={toggleOpen}
       role="button"
       tabIndex={0}
       aria-haspopup="listbox"
       aria-expanded={open}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setOpen((v) => !v); }}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggleOpen(); }}
     >
       <span className={`hero-search__icon${open || value ? " hero-search__icon--active" : ""}`}>
         <FieldIcon aria-hidden="true" />
@@ -109,7 +124,12 @@ function SearchDropdown({ label, FieldIcon, options, value, onChange }: SearchDr
       </span>
 
       {open && (
-        <ul className="hsdd" role="listbox" onClick={(e) => e.stopPropagation()}>
+        <ul
+          className="hsdd hsdd--fixed"
+          role="listbox"
+          onClick={(e) => e.stopPropagation()}
+          style={panelPos ? { top: panelPos.top, left: panelPos.left } : undefined}
+        >
           {options.map((opt) => {
             const active = opt.value === value;
             return (
@@ -213,6 +233,7 @@ function TypeDropdownTranslated({ value, onChange, pills, budgetLabel }: {
   budgetLabel: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [panelPos, setPanelPos] = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const selected = pills.find((o) => o.value === value) ?? pills[0]!;
 
@@ -226,16 +247,27 @@ function TypeDropdownTranslated({ value, onChange, pills, budgetLabel }: {
     return () => document.removeEventListener("mousedown", handler);
   }, [open, close]);
 
+  function toggleOpen() {
+    setOpen((v) => {
+      const next = !v;
+      if (next && ref.current) {
+        const r = ref.current.getBoundingClientRect();
+        setPanelPos({ top: r.bottom + 10, left: r.left });
+      }
+      return next;
+    });
+  }
+
   return (
     <div
       ref={ref}
       className={`hero-search__field hero-search__field--dropdown${open ? " hero-search__field--open" : ""}`}
-      onClick={() => setOpen((v) => !v)}
+      onClick={toggleOpen}
       role="button"
       tabIndex={0}
       aria-haspopup="listbox"
       aria-expanded={open}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setOpen((v) => !v); }}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggleOpen(); }}
     >
       <span className={`hero-search__icon hero-search__icon--type${open || value ? " hero-search__icon--active" : ""}`}>
         {selected.icon}
@@ -251,7 +283,12 @@ function TypeDropdownTranslated({ value, onChange, pills, budgetLabel }: {
       </span>
 
       {open && (
-        <ul className="hsdd hsdd--type" role="listbox" onClick={(e) => e.stopPropagation()}>
+        <ul
+          className="hsdd hsdd--type hsdd--fixed"
+          role="listbox"
+          onClick={(e) => e.stopPropagation()}
+          style={panelPos ? { top: panelPos.top, left: panelPos.left } : undefined}
+        >
           {pills.map((opt) => {
             const active = opt.value === value;
             return (

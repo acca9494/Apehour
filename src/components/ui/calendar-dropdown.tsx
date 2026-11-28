@@ -23,7 +23,23 @@ export function CalendarDropdown({ value, onChange, compact = false, rangeEnd, o
   const [open, setOpen]           = useState(false);
   const [viewYear, setViewYear]   = useState(todayDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(todayDate.getMonth());
+  const [panelPos, setPanelPos]   = useState<{ top: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+
+  // position:fixed calcolata dal bordo del campo invece di position:absolute:
+  // dentro contenitori con overflow non-visible (es. la dashboard, che
+  // scrolla al suo interno) il calendario veniva tagliato.
+  function toggleOpen() {
+    setOpen((v) => {
+      const next = !v;
+      if (next && ref.current) {
+        const r = ref.current.getBoundingClientRect();
+        // left = centro del campo: .hscal ha già transform:translateX(-50%).
+        setPanelPos({ top: r.bottom + 12, left: r.left + r.width / 2 });
+      }
+      return next;
+    });
+  }
 
   const close = useCallback(() => setOpen(false), []);
   useEffect(() => {
@@ -143,12 +159,12 @@ export function CalendarDropdown({ value, onChange, compact = false, rangeEnd, o
     <div
       ref={ref}
       className={`hero-search__field hero-search__field--dropdown${open ? " hero-search__field--open" : ""}`}
-      onClick={() => setOpen((v) => !v)}
+      onClick={toggleOpen}
       role="button"
       tabIndex={0}
       aria-haspopup="dialog"
       aria-expanded={open}
-      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setOpen((v) => !v); }}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") toggleOpen(); }}
     >
       <span className={`hero-search__icon${open || hasValue ? " hero-search__icon--active" : ""}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: "1.15em", height: "1.15em" }}>
@@ -171,6 +187,7 @@ export function CalendarDropdown({ value, onChange, compact = false, rangeEnd, o
         viewMonth={viewMonth} viewYear={viewYear} prevMonth={prevMonth} nextMonth={nextMonth}
         onDayClick={handleDayClick} onChange={onChange} setOpen={setOpen}
         onClick={(e) => e.stopPropagation()}
+        fixedPos={panelPos}
       />}
     </div>
   );
@@ -190,11 +207,18 @@ type PopupProps = {
   onChange: (v: string) => void;
   setOpen: (v: boolean) => void;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
+  fixedPos?: { top: number; left: number } | null;
 };
 
-function CalendarPopup({ cells, isPast, isToday, isSelected, isInRange, viewMonth, viewYear, prevMonth, nextMonth, onDayClick, onChange, setOpen, onClick }: PopupProps) {
+function CalendarPopup({ cells, isPast, isToday, isSelected, isInRange, viewMonth, viewYear, prevMonth, nextMonth, onDayClick, onChange, setOpen, onClick, fixedPos }: PopupProps) {
   return (
-    <div className="hscal" role="dialog" aria-label="Seleziona data" onClick={onClick}>
+    <div
+      className={`hscal${fixedPos ? " hscal--fixed" : ""}`}
+      role="dialog"
+      aria-label="Seleziona data"
+      onClick={onClick}
+      style={fixedPos ? { top: fixedPos.top, left: fixedPos.left } : undefined}
+    >
       <div className="hscal__header">
         <span className="hscal__month">{MONTHS_IT[viewMonth]} {viewYear}</span>
         <div className="hscal__navs">

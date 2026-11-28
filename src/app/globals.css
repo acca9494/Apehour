@@ -2050,6 +2050,10 @@ main > *:not(.dashboard-layout):not(.user-dash-layout):not(.search-page):not(.ev
   overflow-y: auto;
   animation: hsddIn 0.18s cubic-bezier(0.22,1,0.36,1);
 }
+/* top/left arrivano via style inline (calcolati da getBoundingClientRect):
+   fixed non viene tagliato da un antenato con overflow non-visible, a
+   differenza di absolute (es. nella dashboard, che scrolla al suo interno). */
+.hsdd--fixed { position: fixed; top: auto; left: auto; }
 @keyframes hsddIn {
   from { opacity: 0; transform: translateY(-6px) scale(0.97); }
   to   { opacity: 1; transform: translateY(0)   scale(1);    }
@@ -2166,6 +2170,10 @@ main > *:not(.dashboard-layout):not(.user-dash-layout):not(.search-page):not(.ev
   z-index: 200;
   animation: hscalIn 0.2s cubic-bezier(0.22,1,0.36,1) both;
 }
+/* top/left arrivano via style inline (calcolati da getBoundingClientRect,
+   left = centro del campo): fixed non viene tagliato da un antenato con
+   overflow non-visible, a differenza di absolute (es. nella dashboard). */
+.hscal--fixed { position: fixed; top: auto; left: auto; }
 
 /* header: "Maggio 2026" left · arrows right */
 .hscal__header {
