@@ -72,6 +72,7 @@ export function EventsManager() {
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [decliningId, setDecliningId] = useState<string | null>(null);
   const [declineMessage, setDeclineMessage] = useState("");
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function load() {
     if (!user) return;
@@ -100,6 +101,7 @@ export function EventsManager() {
     setEventTime("18:00");
     setEventCity(CITIES[0]!);
     setEventZone("");
+    setFormError(null);
   }
 
   function openEdit(e: EventItem) {
@@ -124,11 +126,17 @@ export function EventsManager() {
     setEventDate(date || todayInputValue());
     setEventEndDate(endDate);
     setEventTime(time);
+    setFormError(null);
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!user || !restaurant || !editing || !editing.title.trim() || !eventDate || !editing.image) return;
+    if (!user || !restaurant || !editing) return;
+    if (!editing.title.trim() || !eventDate || !editing.image) {
+      setFormError("Compila titolo, data e immagine di copertina: senza questi campi l'evento non può essere creato.");
+      return;
+    }
+    setFormError(null);
     setSaving(true);
     try {
       const slug = editing.slug || slugify(editing.title);
@@ -314,6 +322,10 @@ export function EventsManager() {
                 </span>
               </div>
             </div>
+
+            {formError && (
+              <p style={{ color: "#c0392b", fontSize: "0.85rem", fontWeight: 600, margin: 0 }}>{formError}</p>
+            )}
 
             <div style={{ display: "flex", gap: "0.6rem" }}>
               <button type="submit" className="mreg__btn mreg__btn--primary" disabled={saving}>
