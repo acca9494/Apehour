@@ -9151,7 +9151,7 @@ body:has(.search-page--map) > main {
   .booking-flow__intro { margin-bottom: 1.5rem; }
   .booking3-layout { grid-template-columns: 1fr; gap: 1.25rem; }
   .booking-card { padding: 1.25rem; }
-  .checkout-summary { position: static; padding: 1.25rem; }
+  .checkout-summary { display: none; }
   .restaurant-card__topline .restaurant-card__rating { font-size: 0.95rem; }
   .restaurant-card__topline .restaurant-card__rating::before { font-size: 0.85rem; }
   .restaurant-card { display: flex; flex-direction: row; align-items: stretch; }
