@@ -17,6 +17,7 @@ export default function EventDetailPage() {
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     const slug = params.slug;
     getEventBySlug(slug).then(async (ev) => {
       setEvent(ev);

@@ -3133,7 +3133,7 @@ main > *:not(.dashboard-layout):not(.user-dash-layout):not(.search-page):not(.ev
   font-size: 1rem;
 }
 
-.event-card__body { display: flex; flex-direction: column; gap: 0.2rem; }
+.event-card__body { display: flex; flex-direction: column; gap: 0.2rem; flex: 1; }
 
 .event-card__body h3 {
   font-size: 0.95rem;
@@ -3160,7 +3160,8 @@ main > *:not(.dashboard-layout):not(.user-dash-layout):not(.search-page):not(.ev
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.3rem;
+  margin-top: auto;
+  padding-top: 0.3rem;
 }
 .event-card__cta {
   font-size: 0.78rem;
@@ -10371,7 +10372,9 @@ body:has(.search-page--map) .bottom-nav { z-index: 1215 !important; }
 }
 .offer-detail-card__cta {
   display: inline-block;
-  margin-top: 1rem;
+  align-self: flex-end;
+  margin-top: auto;
+  padding-top: 1rem;
   font-size: 0.9rem;
   font-weight: 700;
   color: var(--gold-dk);
