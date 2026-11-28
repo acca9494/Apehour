@@ -143,7 +143,7 @@ export function OffersSection({ promotions }: { promotions: Promotion[] }) {
         ))}
       </ScrollHintGrid>
       <div className="section-cta section-cta--desktop">
-        <ClayLink href="/offers" variant="secondary">Tutte le offerte</ClayLink>
+        <ClayLink href="/offers" variant="primary">Tutte le promozioni →</ClayLink>
       </div>
       <Link href="/offers" className="section-cta-link section-cta-link--mobile">Dai un&apos;occhiata alle nostre promozioni →</Link>
     </section>
@@ -179,14 +179,17 @@ export function EventsSection({ events }: { events: EventItem[] }) {
               <div className="event-card__body">
                 <h3>{event.title}</h3>
                 <p>{event.date} · {event.location}</p>
-                <strong>{event.price}</strong>
+                <div className="event-card__footer">
+                  <strong>{event.price}</strong>
+                  <span className="event-card__cta">Vai all&apos;evento →</span>
+                </div>
               </div>
             </Link>
           </Reveal>
         ))}
       </ScrollHintGrid>
       <div className="section-cta">
-        <ClayLink href="/events" variant="secondary">{h.allEvents}</ClayLink>
+        <ClayLink href="/events" variant="primary">{h.allEvents} →</ClayLink>
       </div>
     </section>
   );
@@ -225,18 +228,20 @@ export function CategoriesSection() {
         ))}
       </ScrollHintGrid>
       <div className="section-cta">
-        <ClayLink href="/attivita" variant="secondary">{h.allActivities}</ClayLink>
+        <ClayLink href="/attivita" variant="primary">{h.allActivities} →</ClayLink>
       </div>
       <Link href="/attivita" className="activities-partners-teaser">
-        <span className="activities-partners-teaser__logo-slot">
-          <Image src="/sotto-al-mare-logo.png" alt="Sotto al Mare" title="Sotto al Mare" width={54} height={54} />
+        <span className="activities-partners-teaser__logos">
+          <span className="activities-partners-teaser__logo-slot">
+            <Image src="/sotto-al-mare-logo.png" alt="Sotto al Mare" title="Sotto al Mare" width={54} height={54} />
+          </span>
+          <span className="activities-partners-teaser__logo-slot">
+            <Image src="/arnia-ets-logo.png" alt="Arnia ETS" title="Arnia ETS" width={88} height={54} />
+          </span>
         </span>
         <span className="activities-partners-teaser__text">
           In collaborazione con &ldquo;Sotto al Mare&rdquo; e &ldquo;Arnia ETS&rdquo; — scopri le associazioni con cui lavoriamo
           <span className="activities-partners-teaser__arrow" aria-hidden="true">→</span>
-        </span>
-        <span className="activities-partners-teaser__logo-slot">
-          <Image src="/arnia-ets-logo.png" alt="Arnia ETS" title="Arnia ETS" width={88} height={54} />
         </span>
       </Link>
     </section>

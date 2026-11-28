@@ -15,6 +15,16 @@ function addMinutes(hhmm: string, minutes: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h! * 60 + m!;
+}
+
+// Durata media di un tavolo: una prenotazione occupa i posti per questo
+// intervallo, non solo sullo slot esatto prenotato (altrimenti alle 20:00
+// risulterebbe di nuovo libero un tavolo prenotato alle 18:00).
+const BOOKING_OCCUPANCY_MINUTES = 90;
+
 interface ScheduleRow {
   id: string;
   days_of_week: string[];
@@ -134,15 +144,25 @@ export async function getSlotsForDate(restaurantId: string, date: string): Promi
     .eq("date", date);
   if (bookErr) throw new Error(bookErr.message);
 
-  const bookedByTime = new Map<string, number>();
-  for (const b of occupancy ?? []) {
-    const t = (b.start_time as string).slice(0, 5);
-    bookedByTime.set(t, (bookedByTime.get(t) ?? 0) + (b.booked_guests as number));
+  const occupancyEntries = (occupancy ?? []).map((b) => ({
+    minutes: toMinutes((b.start_time as string).slice(0, 5)),
+    guests: b.booked_guests as number,
+  }));
+
+  function bookedAt(time: string): number {
+    const slotMinutes = toMinutes(time);
+    let total = 0;
+    for (const entry of occupancyEntries) {
+      if (slotMinutes >= entry.minutes && slotMinutes < entry.minutes + BOOKING_OCCUPANCY_MINUTES) {
+        total += entry.guests;
+      }
+    }
+    return total;
   }
 
   return ((rows ?? []) as ScheduleRow[]).map((r) => {
     const time = r.start_time.slice(0, 5);
-    const booked = bookedByTime.get(time) ?? 0;
+    const booked = bookedAt(time);
     return {
       time,
       availableSeats: Math.max(r.total_seats - booked, 0),

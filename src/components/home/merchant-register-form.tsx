@@ -354,7 +354,7 @@ export function MerchantRegisterForm({ eventSource, onAccountCreating }: { event
             </span>
           </label>
 
-          <button type="submit" className="mreg__btn mreg__btn--primary">Avanti</button>
+          <button type="submit" className="mreg__btn mreg__btn--primary">Avanti →</button>
         </form>
       )}
 

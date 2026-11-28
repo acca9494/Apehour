@@ -220,7 +220,10 @@ export default function EventsPage() {
                     <div className="event-card__body">
                       <h3>{event.title}</h3>
                       <p>{event.date} · {event.location}</p>
-                      <strong>{event.price}</strong>
+                      <div className="event-card__footer">
+                        <strong>{event.price}</strong>
+                        <span className="event-card__cta">Vai all&apos;evento →</span>
+                      </div>
                     </div>
                   </Link>
                 ))}
