@@ -170,7 +170,7 @@ export function ProfileClient() {
           <>
             <div className="dash-kpi-card">
               <span className="dash-kpi-card__icon">◈</span>
-              <span className="dash-kpi-card__label">Prenotazioni totali</span>
+              <span className="dash-kpi-card__label">Le mie prenotazioni</span>
               <span className="dash-kpi-card__value">{bookings.length}</span>
               <span className="dash-kpi-card__sub">{totalDone} confermate</span>
             </div>
