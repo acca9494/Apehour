@@ -9555,6 +9555,8 @@ body:has(.search-page--map) > main {
     padding: 1rem;
   }
 
+  .dash-overview__search--full { display: none; }
+
   /* Overview header: stack */
   .dash-overview__header {
     flex-direction: column;
