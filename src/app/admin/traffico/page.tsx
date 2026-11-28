@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { VenueMonthlyStats, type VenueMonthlyEntry } from "@/components/admin/venue-monthly-stats";
 
 export const metadata = { title: "Admin — Traffico" };
 
@@ -27,10 +28,11 @@ export default async function AdminTrafficPage() {
   });
 
   const since = daysAgo(90).toISOString();
+  const sinceMonthly = daysAgo(370).toISOString();
   const { data: views, error } = await service
     .from("page_views")
     .select("path, referrer, session_id, created_at")
-    .gte("created_at", since)
+    .gte("created_at", sinceMonthly)
     .order("created_at", { ascending: false })
     .limit(20000);
 
@@ -53,7 +55,7 @@ export default async function AdminTrafficPage() {
   const { data: bookingsData } = await service
     .from("bookings")
     .select("restaurant_id, status, created_at")
-    .gte("created_at", since)
+    .gte("created_at", sinceMonthly)
     .neq("status", "cancelled")
     .limit(20000);
 
@@ -119,6 +121,39 @@ export default async function AdminTrafficPage() {
     const conversion30 = v30 > 0 ? (b30 / v30) * 100 : null;
     return { ...r, v7, v30, vTotal, b7, b30, bTotal, conversion30 };
   }).sort((a, b) => b.v30 - a.v30);
+
+  // Mese per mese (ultimi 12 mesi), per locale.
+  const monthKeys: { key: string; label: string; start: number; end: number }[] = [];
+  {
+    const cursor = new Date();
+    cursor.setDate(1);
+    cursor.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 12; i++) {
+      const start = new Date(cursor.getFullYear(), cursor.getMonth() - i, 1).getTime();
+      const end = new Date(cursor.getFullYear(), cursor.getMonth() - i + 1, 1).getTime();
+      const label = new Date(start).toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+      monthKeys.push({ key: label, label, start, end });
+    }
+    monthKeys.reverse();
+  }
+
+  const venueMonthly: VenueMonthlyEntry[] = (restaurants ?? []).map((r) => {
+    const path = `/restaurants/${r.slug}`;
+    const months = monthKeys.map((m) => {
+      const visits = rows.filter((row) => {
+        if (row.path !== path) return false;
+        const t = new Date(row.created_at).getTime();
+        return t >= m.start && t < m.end;
+      }).length;
+      const bookingsCount = bookingRows.filter((b) => {
+        if (b.restaurant_id !== r.id) return false;
+        const t = new Date(b.created_at).getTime();
+        return t >= m.start && t < m.end;
+      }).length;
+      return { label: m.label, visits, bookings: bookingsCount };
+    });
+    return { id: r.id, name: r.name, months };
+  });
 
   return (
     <div className="dashboard-page-header admin-page">
@@ -186,6 +221,9 @@ export default async function AdminTrafficPage() {
           </table>
         </div>
       )}
+
+      <h2 className="admin-section-title">Visite e prenotazioni mese per mese</h2>
+      <VenueMonthlyStats venues={venueMonthly} />
 
       <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap", marginTop: "1rem" }}>
         <div style={{ flex: "1 1 320px" }}>
