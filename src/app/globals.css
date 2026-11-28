@@ -9568,6 +9568,12 @@ body:has(.search-page--map) > main {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 0.85rem 1.25rem;
   }
   .dash-overview__cta-chevron { width: 16px; height: 16px; transition: transform 180ms ease; }
   .dash-overview__cta--mobile-toggle.is-open .dash-overview__cta-chevron { transform: rotate(180deg); }
