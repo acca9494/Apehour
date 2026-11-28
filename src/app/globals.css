@@ -9464,11 +9464,16 @@ body:has(.search-page--map) > main {
   .user-dash-sidebar { display: none; }
   .user-dash-main    { height: auto; overflow-y: visible; padding: 0 0 calc(4.5rem + env(safe-area-inset-bottom)); }
 
-  /* Horizontal tab nav — sticky right below the top site header */
+  /* Horizontal tab nav — fissa (position: fixed, non sticky) subito sotto
+     l'header: sticky dipendeva dal fatto che nessun antenato avesse un
+     proprio overflow/containing-block, condizione fragile da garantire nel
+     tempo; fixed è ancorata sempre al viewport, non sparisce scorrendo. */
   .profile-mobile-nav {
     display: flex;
-    position: sticky;
+    position: fixed;
     top: 72px;
+    left: 0;
+    right: 0;
     z-index: 30;
     background: var(--bg-dark);
     border-bottom: 1px solid rgba(255,255,255,0.07);
@@ -9478,14 +9483,18 @@ body:has(.search-page--map) > main {
   }
   .profile-mobile-nav::-webkit-scrollbar { display: none; }
 
-  /* Ombreggiatura arancione per far capire che ci sono altre voci da
-     scorrere — stesso trattamento già usato nella nav mobile del locale. */
-  .profile-mobile-nav-wrap { position: relative; }
+  /* Essendo .profile-mobile-nav ora fuori dal flusso (fixed), questo
+     wrapper le riserva lo spazio sotto l'header così il contenuto sotto
+     non ci finisce nascosto dietro. */
+  .profile-mobile-nav-wrap { position: relative; height: 52px; flex-shrink: 0; }
+  /* fixed, non absolute: .profile-mobile-nav è anch'essa fixed (ancorata al
+     viewport, non al wrap che scorre via con la pagina), quindi anche
+     l'ombreggiatura deve restare ancorata allo stesso modo. */
   .profile-mobile-nav__hint-right,
   .profile-mobile-nav__hint-left {
-    position: absolute;
-    top: 0;
-    bottom: 0;
+    position: fixed;
+    top: 72px;
+    height: 52px;
     width: 3rem;
     pointer-events: none;
     z-index: 31;
