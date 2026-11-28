@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   const { data: restaurant } = await admin
     .from("restaurants")
-    .select("name, address, city")
+    .select("name, address, city, email")
     .eq("id", booking.restaurant_id)
     .maybeSingle();
 
@@ -89,6 +89,32 @@ export async function POST(request: Request) {
         `</table>`,
     }),
   });
+
+  // Avvisa anche il locale (solo per nuove prenotazioni, non per le cancellazioni,
+  // e solo se ha un'email impostata — i dati di contatto sono facoltativi).
+  if (!isCancelled && restaurant?.email) {
+    const ownerRows: [string, string][] = [
+      ["Cliente", booking.customer_name],
+      ["Data", dateLabel],
+      ["Orario", timeLabel],
+      ["Ospiti", String(booking.guests)],
+      ["Codice prenotazione", booking.booking_ref],
+    ];
+    await sendTransactionalEmail({
+      to: restaurant.email,
+      subject: `Nuova prenotazione — ${booking.customer_name} (${dateLabel})`,
+      html: emailShell({
+        heading: "Nuova prenotazione ricevuta",
+        bodyHtml:
+          `<p style="margin:0 0 16px 0; font-size:15px; line-height:1.6; color:#49473D;">` +
+          `Hai una nuova prenotazione su <strong>${escapeHtml(venueName)}</strong>.` +
+          `</p>` +
+          `<table cellpadding="4" style="border-collapse:collapse; font-size:14px; color:#1A1915;">` +
+          ownerRows.map(([k, v]) => `<tr><td style="color:#7A7870; padding-right:12px;">${escapeHtml(k)}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`).join("") +
+          `</table>`,
+      }),
+    });
+  }
 
   return NextResponse.json({ ok: true });
 }

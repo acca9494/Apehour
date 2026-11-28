@@ -6,6 +6,8 @@ import { useAuth } from "@/lib/auth/context";
 import { ClayLink } from "@/components/ui/clay-button";
 import { fetchClientBookings } from "@/lib/bookings/service";
 import type { ClientBooking } from "@/lib/bookings/types";
+import { fetchClientPickupOrders } from "@/lib/pickup/service";
+import type { ClientPickupOrder } from "@/lib/pickup/types";
 import { HeroSearchForm } from "@/components/search/hero-search-form";
 import type { SVGProps } from "react";
 
@@ -88,6 +90,7 @@ export function ProfileClient() {
   const [bookings, setBookings] = useState<ClientBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [pickupOrders, setPickupOrders] = useState<ClientPickupOrder[]>([]);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -99,7 +102,23 @@ export function ProfileClient() {
     }
   }, [user]);
 
+  const loadPickup = useCallback(async () => {
+    if (!user) return;
+    try {
+      setPickupOrders(await fetchClientPickupOrders(user.id));
+    } catch {
+      // widget facoltativo: se fallisce non blocca il resto della dashboard
+    }
+  }, [user]);
+
   useEffect(() => { load(); }, [load]);
+  // Si aggiorna da sola ogni 8s, come la pagina "I miei ordini", così lo
+  // stato (in lavorazione → pronto) cambia senza dover ricaricare la pagina.
+  useEffect(() => {
+    loadPickup();
+    const interval = setInterval(loadPickup, 8000);
+    return () => clearInterval(interval);
+  }, [loadPickup]);
 
   if (!user) return null;
 
@@ -111,6 +130,11 @@ export function ProfileClient() {
   const totalDone = bookings.filter(
     (b) => b.status === "confirmed" || b.status === "completed"
   ).length;
+  // "pronto" ha priorità su "richiesto": se ne hai più di uno, mostra prima
+  // quello pronto da ritirare.
+  const activePickupOrder =
+    pickupOrders.find((o) => o.status === "pronto") ??
+    pickupOrders.find((o) => o.status === "richiesto");
 
   return (
     <div className="user-overview">
@@ -166,6 +190,31 @@ export function ProfileClient() {
           </>
         )}
       </div>
+
+      {/* Stato ordine da ritirare (buzzer virtuale), solo se ce n'è uno attivo */}
+      {activePickupOrder && (
+        <Link
+          href="/profile/ordini"
+          className={`dash-pickup-status${activePickupOrder.status === "pronto" ? " dash-pickup-status--ready" : ""}`}
+        >
+          <span className="dash-pickup-status__icon" aria-hidden="true">
+            {activePickupOrder.status === "pronto" ? "✅" : "🍹"}
+          </span>
+          <span>
+            {activePickupOrder.status === "pronto" ? (
+              <>
+                <strong>Il tuo ordine è pronto!</strong>
+                <p>Puoi ritirarlo da: {activePickupOrder.restaurantName}</p>
+              </>
+            ) : (
+              <>
+                <strong>Ordine in lavorazione</strong>
+                <p>Lo stanno preparando da: {activePickupOrder.restaurantName}</p>
+              </>
+            )}
+          </span>
+        </Link>
+      )}
 
       {/* Upcoming bookings */}
       <div className="dash-card">
