@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/context";
 import { ClayLink } from "@/components/ui/clay-button";
 import { fetchClientBookings } from "@/lib/bookings/service";
 import type { ClientBooking } from "@/lib/bookings/types";
+import { HeroSearchForm } from "@/components/search/hero-search-form";
 
 // ── BEES logic ────────────────────────────────────────────────────────────────
 
@@ -113,6 +114,11 @@ export function ProfileClient() {
         <ClayLink href="/search" variant="secondary" className="dash-overview__cta">
           Prenota ora
         </ClayLink>
+      </div>
+
+      {/* Stesso form di ricerca dell'hero in home */}
+      <div className="dash-overview__search">
+        <HeroSearchForm />
       </div>
 
       {/* KPI strip */}

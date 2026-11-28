@@ -6078,6 +6078,7 @@ body:has(.search-page--map) > main {
 }
 
 /* KPI cards */
+.dash-overview__search { margin-bottom: 1.5rem; }
 .dash-kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
