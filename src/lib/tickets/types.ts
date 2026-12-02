@@ -23,7 +23,7 @@ export interface EventTicket {
   mode: TicketMode;
 
   purchasedAt: string;
-  status: "confirmed" | "pending" | "cancelled";
+  status: "confirmed" | "pending" | "cancelled" | "waitlist";
 }
 
 export interface TicketPurchaseFormData {

@@ -4429,6 +4429,7 @@ main:has(.app-preview-page) ~ * { display: none !important; }
 .bp-header { display: flex; flex-direction: column; gap: 0.2rem; }
 .bp-social-proof { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin: 0; }
 .bp-cancel-note { font-size: 0.78rem; color: rgba(255,255,255,0.45); margin: 0.3rem 0 0; line-height: 1.4; font-style: italic; }
+.bp-sold-out-note { font-size: 0.82rem; color: #ffb4b4; margin: 0.3rem 0 0; line-height: 1.4; font-weight: 600; }
 .bp-label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; font-weight: 700; color: rgba(255,255,255,0.7); }
 .bp-label input, .bp-label select {
   background: rgba(255,255,255,0.08);
@@ -10106,6 +10107,22 @@ body:has(.search-page--map) .bottom-nav { z-index: 1215 !important; }
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--gold);
+}
+.event-detail__price--past {
+  color: #fff;
+  background: rgba(224,76,76,0.85);
+  padding: 0.3em 0.9em;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+}
+.event-detail__past-notice {
+  background: var(--bg-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  color: var(--text-2);
+  font-weight: 600;
+  text-align: center;
 }
 .event-detail__bees {
   font-size: 0.85rem;

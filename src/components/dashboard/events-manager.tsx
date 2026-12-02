@@ -11,7 +11,9 @@ import {
   upsertEvent,
   deleteEvent,
   getParticipantsForEvent,
+  getEventOccupancy,
   type EventInput,
+  type EventOccupancy,
 } from "@/lib/events/service";
 import {
   getEventParticipants,
@@ -44,6 +46,7 @@ function emptyEvent(): EditingEvent {
     category: CATEGORIES[0]!,
     description: "",
     slug: "",
+    capacity: null,
   };
 }
 
@@ -59,6 +62,7 @@ export function EventsManager() {
   const [restaurant, setRestaurant] = useState<RestaurantRow | null>(null);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [participants, setParticipants] = useState<Record<string, number>>({});
+  const [occupancy, setOccupancy] = useState<Record<string, EventOccupancy>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState<EditingEvent | null>(null);
@@ -89,6 +93,8 @@ export function EventsManager() {
         setEvents(evs);
         const counts = await Promise.all(evs.map((e) => getParticipantsForEvent(e.id)));
         setParticipants(Object.fromEntries(evs.map((e, i) => [e.id, counts[i]!])));
+        const occ = await Promise.all(evs.map((e) => getEventOccupancy(e.id)));
+        setOccupancy(Object.fromEntries(evs.map((e, i) => [e.id, occ[i]!])));
       }
     } finally {
       setLoading(false);
@@ -126,6 +132,7 @@ export function EventsManager() {
       category: e.category,
       description: e.description,
       slug: e.slug,
+      capacity: e.capacity ?? null,
     });
     setEventDate(date || todayInputValue());
     setEventEndDate(endDate);
@@ -187,8 +194,9 @@ export function EventsManager() {
   }
 
   async function refreshCount(eventId: string) {
-    const counts = await getParticipantsForEvent(eventId);
+    const [counts, occ] = await Promise.all([getParticipantsForEvent(eventId), getEventOccupancy(eventId)]);
     setParticipants((prev) => ({ ...prev, [eventId]: counts }));
+    setOccupancy((prev) => ({ ...prev, [eventId]: occ }));
   }
 
   async function handleAccept(id: string) {
@@ -295,6 +303,19 @@ export function EventsManager() {
                 />
               </label>
             </div>
+            <label className="auth-form__label" style={{ display: "flex", flexDirection: "column", gap: "0.35rem", maxWidth: 220 }}>
+              Capienza <span style={{ fontWeight: 400, textTransform: "none" }}>(facoltativo)</span>
+              <input
+                type="number"
+                min={1}
+                value={editing.capacity ?? ""}
+                onChange={(e) => setEditing({ ...editing, capacity: e.target.value ? Number(e.target.value) : null })}
+                placeholder="Es. 50"
+              />
+              <span style={{ fontSize: "0.75rem", opacity: 0.6, fontWeight: 400 }}>
+                Posti totali. Lascia vuoto per nessun limite — superata la capienza l&apos;evento mostra &ldquo;Sold out&rdquo; con lista d&apos;attesa.
+              </span>
+            </label>
             <ImageUploadField
               label="Immagine evento"
               value={editing.image}
@@ -366,14 +387,28 @@ export function EventsManager() {
               </tr>
             </thead>
             <tbody>
-              {events.map((e) => (
+              {events.map((e) => {
+                const occ = occupancy[e.id];
+                const occupied = (occ?.confirmed ?? 0) + (occ?.pending ?? 0);
+                const isSoldOut = e.capacity != null && occupied >= e.capacity;
+                return (
                 <Fragment key={e.id}>
                   <tr>
                     <td><span className="dash-table__name">{e.title}</span></td>
                     <td className="dash-table__muted">{e.date}</td>
                     <td className="dash-table__muted">{e.category}</td>
                     <td className="dash-table__muted">{e.price}</td>
-                    <td className="dash-table__center">{participants[e.id] ?? 0}</td>
+                    <td className="dash-table__center">
+                      {participants[e.id] ?? 0}
+                      {e.capacity != null && (
+                        <span className={`dash-badge${isSoldOut ? " dash-badge--cancelled" : " dash-badge--pending"}`} style={{ marginLeft: "0.4rem" }}>
+                          {isSoldOut ? "Sold out" : `${occupied}/${e.capacity}`}
+                        </span>
+                      )}
+                      {(occ?.waitlist ?? 0) > 0 && (
+                        <span className="dash-badge" style={{ marginLeft: "0.4rem" }}>{occ!.waitlist} in lista d&apos;attesa</span>
+                      )}
+                    </td>
                     <td>
                       <div style={{ display: "flex", gap: "0.4rem", justifyContent: "flex-end" }}>
                         <button
@@ -410,10 +445,20 @@ export function EventsManager() {
                                   </div>
                                   <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
                                     <span className={`dash-badge dash-badge--${p.status === "confirmed" ? "confirmed" : p.status === "cancelled" ? "cancelled" : "pending"}`}>
-                                      {p.status === "confirmed" ? "Confermata" : p.status === "cancelled" ? "Annullata" : "In attesa"}
+                                      {p.status === "confirmed" ? "Confermata" : p.status === "cancelled" ? "Annullata" : p.status === "waitlist" ? "Lista d'attesa" : "In attesa"}
                                     </span>
                                     {p.buyerPhone && (
                                       <a href={`tel:${p.buyerPhone}`} className="mbk-action-btn">📞 Chiama</a>
+                                    )}
+                                    {p.status === "waitlist" && (
+                                      <button
+                                        type="button"
+                                        className="dash-action-btn dash-action-btn--confirm"
+                                        disabled={updatingId === p.id}
+                                        onClick={() => handleAccept(p.id)}
+                                      >
+                                        {updatingId === p.id ? "…" : "Accetta dalla lista"}
+                                      </button>
                                     )}
                                     {p.status === "pending" && (
                                       <>
@@ -467,7 +512,8 @@ export function EventsManager() {
                     </tr>
                   )}
                 </Fragment>
-              ))}
+              );
+              })}
             </tbody>
           </table>
         )}

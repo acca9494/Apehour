@@ -16,6 +16,7 @@ interface EventRow {
   ticket_mode: "paid" | "free" | "waitlist";
   price_label: string;
   bees_reward: number;
+  capacity: number | null;
   is_active: boolean;
   restaurants: { slug: string; name: string } | null;
 }
@@ -57,6 +58,7 @@ function mapRow(row: EventRow, restaurant?: { slug: string; name: string }): Eve
     eventDateRaw: row.event_date,
     eventEndDateRaw: row.event_end_date,
     startTimeRaw: row.start_time,
+    capacity: row.capacity,
   };
 }
 
@@ -70,6 +72,7 @@ export interface EventInput {
   category: string;
   description: string;
   slug: string;
+  capacity?: number | null;
 }
 
 export async function listMyEvents(restaurantId: string): Promise<EventItem[]> {
@@ -99,6 +102,7 @@ export async function upsertEvent(id: string | null, input: EventInput, restaura
     ticket_mode: "waitlist" as const,
     price_label: "Su prenotazione",
     bees_reward: 20,
+    capacity: input.capacity ?? null,
   };
 
   if (id) {
@@ -135,13 +139,24 @@ async function attachRestaurants(rows: EventRow[]): Promise<EventItem[]> {
 
 export async function getAllActiveEvents(): Promise<EventItem[]> {
   const supabase = createClient();
+  const today = new Date().toISOString().slice(0, 10);
   const { data, error } = await supabase
     .from("events")
     .select("*")
     .eq("is_active", true)
+    // Non mostrare eventi già passati: valido se l'evento finisce oggi o dopo
+    // (o, per eventi senza intervallo, se la data stessa è oggi o dopo).
+    .or(`event_end_date.gte.${today},and(event_end_date.is.null,event_date.gte.${today})`)
     .order("event_date", { ascending: true });
   if (error) throw new Error(error.message);
   return attachRestaurants((data ?? []) as EventRow[]);
+}
+
+export function isEventPast(eventDateRaw?: string, eventEndDateRaw?: string | null): boolean {
+  if (!eventDateRaw) return false;
+  const today = new Date().toISOString().slice(0, 10);
+  const lastDay = eventEndDateRaw ?? eventDateRaw;
+  return lastDay < today;
 }
 
 export async function getEventBySlug(slug: string): Promise<EventItem | null> {
@@ -166,4 +181,31 @@ export async function getParticipantsForEvent(eventId: string): Promise<number> 
     .neq("status", "cancelled");
   if (error) throw new Error(error.message);
   return (data ?? []).reduce((sum, r) => sum + (r.quantity as number), 0);
+}
+
+export interface EventOccupancy {
+  confirmed: number;
+  pending: number;
+  waitlist: number;
+}
+
+// Posti occupati per stato. "confirmed"+"pending" contano verso la capienza
+// (un posto richiesto è comunque tenuto da parte finché il locale non lo
+// rifiuta), "waitlist" no — è gente in coda nel caso si liberi un posto.
+export async function getEventOccupancy(eventId: string): Promise<EventOccupancy> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("ticket_requests")
+    .select("status, quantity")
+    .eq("event_id", eventId)
+    .neq("status", "cancelled");
+  if (error) throw new Error(error.message);
+  const result: EventOccupancy = { confirmed: 0, pending: 0, waitlist: 0 };
+  for (const r of data ?? []) {
+    const q = r.quantity as number;
+    if (r.status === "confirmed") result.confirmed += q;
+    else if (r.status === "pending") result.pending += q;
+    else if (r.status === "waitlist") result.waitlist += q;
+  }
+  return result;
 }

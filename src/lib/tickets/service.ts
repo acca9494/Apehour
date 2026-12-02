@@ -6,7 +6,7 @@ interface TicketRow {
   id: string;
   ticket_ref: string;
   quantity: number;
-  status: "confirmed" | "pending" | "cancelled";
+  status: "confirmed" | "pending" | "cancelled" | "waitlist";
   buyer_name: string;
   buyer_email: string;
   buyer_phone: string | null;
@@ -65,7 +65,11 @@ function mapRow(row: TicketRow, customerId: string, restaurant?: { slug: string;
   };
 }
 
-export async function purchaseTicket(formData: TicketPurchaseFormData, buyerId: string): Promise<EventTicket> {
+export async function purchaseTicket(
+  formData: TicketPurchaseFormData,
+  buyerId: string,
+  joinWaitlist = false
+): Promise<EventTicket> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("ticket_requests")
@@ -76,6 +80,7 @@ export async function purchaseTicket(formData: TicketPurchaseFormData, buyerId: 
       buyer_name: formData.buyerName,
       buyer_email: formData.buyerEmail,
       buyer_phone: formData.buyerPhone,
+      ...(joinWaitlist ? { status: "waitlist" as const } : {}),
     })
     .select(SELECT_WITH_EVENT)
     .single();
@@ -108,7 +113,7 @@ export interface EventParticipant {
   buyerEmail: string;
   buyerPhone: string;
   quantity: number;
-  status: "confirmed" | "pending" | "cancelled";
+  status: "confirmed" | "pending" | "cancelled" | "waitlist";
   requestedAt: string;
 }
 
@@ -127,7 +132,7 @@ export async function getEventParticipants(eventId: string): Promise<EventPartic
     buyerEmail: r.buyer_email as string,
     buyerPhone: (r.buyer_phone as string | null) ?? "",
     quantity: r.quantity as number,
-    status: r.status as "confirmed" | "pending" | "cancelled",
+    status: r.status as "confirmed" | "pending" | "cancelled" | "waitlist",
     requestedAt: r.requested_at as string,
   }));
 }

@@ -19,4 +19,5 @@ export type EventItem = {
   eventDateRaw?: string;
   eventEndDateRaw?: string | null;
   startTimeRaw?: string;
+  capacity?: number | null;
 };

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { getEventBySlug } from "@/lib/events/service";
+import { getEventBySlug, isEventPast } from "@/lib/events/service";
 import { getRestaurantBySlugClient } from "@/lib/services/restaurants.client";
 import { TicketPurchaseForm } from "@/components/booking/ticket-purchase-form";
 import type { EventItem } from "@/lib/data/events";
@@ -44,6 +44,8 @@ export default function EventDetailPage() {
     );
   }
 
+  const eventPast = isEventPast(event.eventDateRaw, event.eventEndDateRaw);
+
   return (
     <div className="event-detail">
 
@@ -76,7 +78,11 @@ export default function EventDetailPage() {
           <h1 className="event-detail__title">{event.title}</h1>
           <p className="event-detail__meta">{event.date} · {event.location}</p>
           <div className="event-detail__badges">
-            <span className="event-detail__price">{event.price}</span>
+            {eventPast ? (
+              <span className="event-detail__price event-detail__price--past">Evento passato</span>
+            ) : (
+              <span className="event-detail__price">{event.price}</span>
+            )}
           </div>
         </div>
       </div>
@@ -139,7 +145,13 @@ export default function EventDetailPage() {
 
         {/* ── Prenotazione ── */}
         <section className="event-detail__section" id="biglietti">
-          <TicketPurchaseForm event={event} />
+          {eventPast ? (
+            <div className="event-detail__past-notice">
+              <p>Questo evento si è già svolto, non è più possibile prenotare.</p>
+            </div>
+          ) : (
+            <TicketPurchaseForm event={event} />
+          )}
         </section>
 
         {/* ── Back link ── */}

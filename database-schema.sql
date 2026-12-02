@@ -24,7 +24,7 @@ CREATE TYPE booking_status  AS ENUM ('pending', 'confirmed', 'cancelled', 'no_sh
 CREATE TYPE payment_status  AS ENUM ('not_required', 'pending', 'paid', 'refunded', 'failed');
 CREATE TYPE day_of_week     AS ENUM ('lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom');
 CREATE TYPE ticket_mode     AS ENUM ('paid', 'free', 'waitlist');  -- fase pilota: solo 'waitlist' è usato dall'app
-CREATE TYPE ticket_status   AS ENUM ('pending', 'confirmed', 'cancelled');
+CREATE TYPE ticket_status   AS ENUM ('pending', 'confirmed', 'cancelled', 'waitlist');
 
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -506,6 +506,7 @@ CREATE TABLE public.events (
   ticket_mode    ticket_mode NOT NULL DEFAULT 'waitlist',
   price_label    TEXT        NOT NULL DEFAULT 'Su prenotazione',  -- es. 'da €20', 'Free entry', 'Su prenotazione'
   bees_reward    INTEGER     NOT NULL DEFAULT 0,
+  capacity       INTEGER,                        -- posti totali. NULL = nessun limite (niente sold out)
 
   is_active      BOOLEAN     NOT NULL DEFAULT TRUE,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),

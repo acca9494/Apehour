@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/context";
 import { ClayLink } from "@/components/ui/clay-button";
 import { purchaseTicket } from "@/lib/tickets/service";
 import { downloadTicket } from "@/lib/tickets/download";
+import { getEventOccupancy } from "@/lib/events/service";
 import type { EventTicket } from "@/lib/tickets/types";
 import type { EventItem } from "@/lib/data/events";
 
@@ -25,8 +26,23 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<EventTicket | null>(null);
+  const [confirmedSeats, setConfirmedSeats] = useState<number | null>(null);
+  const [joinedWaitlist, setJoinedWaitlist] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
+  useEffect(() => {
+    let cancelled = false;
+    if (event.capacity == null) return;
+    getEventOccupancy(event.id)
+      .then((occ) => {
+        if (!cancelled) setConfirmedSeats(occ.confirmed + occ.pending);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [event.id, event.capacity]);
+
+  const soldOut = event.capacity != null && confirmedSeats != null && confirmedSeats >= event.capacity;
+
+  async function handleSubmit(e: React.FormEvent, waitlist = false) {
     e.preventDefault();
     if (!user) return;
     setSubmitting(true);
@@ -49,8 +65,10 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
           buyerEmail: email,
           buyerPhone: phone,
         },
-        user.id
+        user.id,
+        waitlist
       );
+      setJoinedWaitlist(waitlist);
       setConfirmed(ticket);
       fetch("/api/ticket-email", {
         method: "POST",
@@ -68,8 +86,8 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
     return (
       <aside className="booking-panel" aria-label="Richiesta confermata">
         <div className="booking-confirmed" style={{ padding: 0 }}>
-          <div className="booking-confirmed__icon" aria-hidden="true">⏳</div>
-          <p className="eyebrow">Richiesta inviata</p>
+          <div className="booking-confirmed__icon" aria-hidden="true">{joinedWaitlist ? "📋" : "⏳"}</div>
+          <p className="eyebrow">{joinedWaitlist ? "Iscritto alla lista d'attesa" : "Richiesta inviata"}</p>
           <h1>{confirmed.eventTitle}</h1>
           <p className="booking-confirmed__ref">{confirmed.ticketRef}</p>
           <div className="booking-confirmed__details">
@@ -78,7 +96,9 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
             <span>Nessun pagamento in app</span>
           </div>
           <p className="booking-confirmed__note">
-            Il locale confermerà la tua presenza a breve. Riceverai una conferma a <strong>{confirmed.buyerEmail}</strong>.
+            {joinedWaitlist
+              ? <>L&apos;evento è al completo: sei in lista d&apos;attesa. Se si libera un posto il locale ti contatterà a <strong>{confirmed.buyerEmail}</strong>.</>
+              : <>Il locale confermerà la tua presenza a breve. Riceverai una conferma a <strong>{confirmed.buyerEmail}</strong>.</>}
           </p>
           <div className="booking-confirmed__actions">
             <button type="button" className="clay-button clay-button--primary" onClick={() => downloadTicket(confirmed)}>
@@ -94,9 +114,15 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
   return (
     <aside className="booking-panel" id="biglietti" aria-label="Prenota il tuo posto">
       <div className="bp-header">
-        <p className="eyebrow">Prenotazione senza pagamento</p>
+        <p className="eyebrow">{soldOut ? "Sold out" : "Prenotazione senza pagamento"}</p>
         <p className="bp-social-proof">{event.date} · {event.location}</p>
-        <p className="bp-cancel-note">Si prega gentilmente di disdire con almeno un&apos;ora di anticipo, qualora non si potesse più essere presenti.</p>
+        {soldOut ? (
+          <p className="bp-sold-out-note">
+            Tutti i posti sono già stati richiesti. Iscriviti alla lista d&apos;attesa: se si libera un posto il locale ti contatta.
+          </p>
+        ) : (
+          <p className="bp-cancel-note">Si prega gentilmente di disdire con almeno un&apos;ora di anticipo, qualora non si potesse più essere presenti.</p>
+        )}
       </div>
 
       <div>
@@ -131,7 +157,7 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
       </p>
 
       {user ? (
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+        <form onSubmit={(e) => handleSubmit(e, soldOut)} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
           <label className="bp-label">
             Nome completo
             <input value={name} onChange={(e) => setName(e.target.value)} required placeholder="Mario Rossi" />
@@ -148,7 +174,7 @@ export function TicketPurchaseForm({ event }: { event: EventItem }) {
           {error && <div className="auth-error" role="alert">{error}</div>}
 
           <button type="submit" className="clay-button clay-button--primary bp-cta" disabled={submitting}>
-            {submitting ? "Elaborazione…" : "Richiedi il tuo posto"}
+            {submitting ? "Elaborazione…" : soldOut ? "Iscriviti alla lista d'attesa" : "Richiedi il tuo posto"}
           </button>
         </form>
       ) : (
