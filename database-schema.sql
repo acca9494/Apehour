@@ -508,6 +508,7 @@ CREATE TABLE public.events (
   price_label    TEXT        NOT NULL DEFAULT 'Su prenotazione',  -- es. 'da €20', 'Free entry', 'Su prenotazione'
   bees_reward    INTEGER     NOT NULL DEFAULT 0,
   capacity       INTEGER,                        -- posti totali. NULL = nessun limite (niente sold out)
+  booking_phone  TEXT,                           -- se valorizzato, la pagina mostra "chiama per prenotare" invece del form in app
 
   is_active      BOOLEAN     NOT NULL DEFAULT TRUE,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),

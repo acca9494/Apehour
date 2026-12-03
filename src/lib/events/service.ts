@@ -19,6 +19,7 @@ interface EventRow {
   bees_reward: number;
   capacity: number | null;
   is_active: boolean;
+  booking_phone: string | null;
   restaurants: { slug: string; name: string } | null;
 }
 
@@ -61,6 +62,7 @@ function mapRow(row: EventRow, restaurant?: { slug: string; name: string }): Eve
     eventEndDateRaw: row.event_end_date,
     startTimeRaw: row.start_time,
     capacity: row.capacity,
+    bookingPhone: row.booking_phone,
   };
 }
 

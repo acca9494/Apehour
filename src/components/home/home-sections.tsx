@@ -81,7 +81,7 @@ const QUICK_APE_TIERS = [
 ];
 
 // Riga di card scorrevole su mobile con ombreggiatura arancione che invita a scorrere.
-function ScrollHintGrid({ className, alignToImage, children }: { className: string; alignToImage?: boolean; children: React.ReactNode }) {
+export function ScrollHintGrid({ className, alignToImage, children }: { className: string; alignToImage?: boolean; children: React.ReactNode }) {
   const [scrollPos, setScrollPos] = useState<"start" | "mid" | "end">("start");
 
   function handleScroll(e: React.UIEvent<HTMLElement>) {

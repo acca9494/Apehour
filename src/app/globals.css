@@ -10389,6 +10389,10 @@ body:has(.search-page--map) .bottom-nav { z-index: 1215 !important; }
   color: var(--text-2);
   line-height: 1.5;
   margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 .offer-detail-card__meta {
   display: flex;

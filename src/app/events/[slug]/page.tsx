@@ -169,6 +169,17 @@ export default function EventDetailPage() {
             <div className="event-detail__past-notice">
               <p>Questo evento si è già svolto, non è più possibile prenotare.</p>
             </div>
+          ) : event.bookingPhone ? (
+            <aside className="booking-panel" aria-label="Prenota telefonicamente">
+              <div className="bp-header">
+                <p className="eyebrow">Prenotazione telefonica</p>
+                <p className="bp-social-proof">{event.date} · {event.location}</p>
+                <p className="bp-cancel-note">Posti limitati: chiama o scrivi su WhatsApp per prenotare il tuo posto.</p>
+              </div>
+              <a href={`tel:${event.bookingPhone.replace(/\s+/g, "")}`} className="clay-button clay-button--primary bp-cta">
+                Chiama {event.bookingPhone}
+              </a>
+            </aside>
           ) : (
             <TicketPurchaseForm event={event} />
           )}

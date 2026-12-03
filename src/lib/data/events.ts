@@ -21,4 +21,8 @@ export type EventItem = {
   eventEndDateRaw?: string | null;
   startTimeRaw?: string;
   capacity?: number | null;
+  // Se valorizzato, la pagina evento mostra "chiama per prenotare" con questo
+  // numero invece del form di prenotazione in app (es. eventi a posti limitati
+  // gestiti telefonicamente dal locale).
+  bookingPhone?: string | null;
 };

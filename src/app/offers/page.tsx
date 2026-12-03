@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getAllActiveOffers, type PublicOffer } from "@/lib/offers/service";
+import { ScrollHintGrid } from "@/components/home/home-sections";
 
 const APE_LABEL: Record<string, string> = {
   "vespa-sprint": "Vespa Sprint",
@@ -36,7 +37,7 @@ export default function OffersPage() {
       ) : offers.length === 0 ? (
         <p className="dash-empty">Nessuna offerta attiva al momento.</p>
       ) : (
-        <div className="offers-page__grid">
+        <ScrollHintGrid className="offers-page__grid">
           {offers.map((promo) => (
             <Link
               key={promo.id}
@@ -74,7 +75,7 @@ export default function OffersPage() {
               </div>
             </Link>
           ))}
-        </div>
+        </ScrollHintGrid>
       )}
 
     </div>
