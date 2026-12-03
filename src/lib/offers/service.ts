@@ -10,6 +10,8 @@ interface OfferRow {
   ape_type: ApeType | null;
   is_active: boolean;
   slot_ids: string[];
+  image_url: string | null;
+  gallery_urls: string[] | null;
 }
 
 interface PublicRestaurantInfo {
@@ -36,6 +38,8 @@ export interface PublicOffer {
   restaurantRating: number;
   restaurantReviewCount: number;
   restaurantImage: string;
+  image?: string;
+  gallery?: string[];
 }
 
 function mapMine(row: OfferRow): MerchantOffer {
@@ -88,6 +92,25 @@ export async function deleteOffer(id: string): Promise<void> {
   if (error) throw new Error(error.message);
 }
 
+function mapPublic(row: OfferRow, restaurant: PublicRestaurantInfo): PublicOffer {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description ?? "",
+    discount: row.discount,
+    apeType: row.ape_type ?? undefined,
+    restaurantSlug: restaurant.slug,
+    restaurantName: restaurant.name,
+    restaurantCuisine: restaurant.cuisine,
+    restaurantAddress: restaurant.address ?? "",
+    restaurantRating: restaurant.rating ?? 0,
+    restaurantReviewCount: restaurant.review_count ?? 0,
+    restaurantImage: restaurant.cover_image_url ?? "/apeapplogo1.png",
+    image: row.image_url ?? undefined,
+    gallery: row.gallery_urls ?? [],
+  };
+}
+
 // Nota: niente embedding "offers.restaurants(...)" — quel join passa comunque
 // dalla tabella restaurants, che non ha più una policy SELECT pubblica (per
 // non esporre iban/vat_number/legal_name). Il locale va letto separatamente
@@ -114,18 +137,25 @@ export async function getAllActiveOffers(): Promise<PublicOffer[]> {
   return rows
     .map((row) => ({ row, restaurant: byId.get(row.restaurant_id) }))
     .filter((x): x is { row: OfferRow; restaurant: PublicRestaurantInfo } => !!x.restaurant)
-    .map(({ row, restaurant }) => ({
-      id: row.id,
-      title: row.title,
-      description: row.description ?? "",
-      discount: row.discount,
-      apeType: row.ape_type ?? undefined,
-      restaurantSlug: restaurant.slug,
-      restaurantName: restaurant.name,
-      restaurantCuisine: restaurant.cuisine,
-      restaurantAddress: restaurant.address ?? "",
-      restaurantRating: restaurant.rating ?? 0,
-      restaurantReviewCount: restaurant.review_count ?? 0,
-      restaurantImage: restaurant.cover_image_url ?? "/apeapplogo1.png",
-    }));
+    .map(({ row, restaurant }) => mapPublic(row, restaurant));
+}
+
+export async function getOfferById(id: string): Promise<PublicOffer | null> {
+  const supabase = createClient();
+  const { data: row, error } = await supabase
+    .from("offers")
+    .select("*")
+    .eq("id", id)
+    .eq("is_active", true)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!row) return null;
+  const { data: restaurant, error: rErr } = await supabase
+    .from("restaurants_public")
+    .select("id, slug, name, cuisine, address, rating, review_count, cover_image_url")
+    .eq("id", (row as OfferRow).restaurant_id)
+    .maybeSingle();
+  if (rErr) throw new Error(rErr.message);
+  if (!restaurant) return null;
+  return mapPublic(row as OfferRow, restaurant as PublicRestaurantInfo);
 }

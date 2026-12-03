@@ -27,8 +27,8 @@ export default function OffersPage() {
 
       <div className="offers-page__header">
         <span className="eyebrow">Promozioni attive</span>
-        <h1>Prenota e risparmia</h1>
-        <p className="offers-page__sub">Sconti esclusivi sui migliori locali. Disponibilità limitata.</p>
+        <h1>Le promozioni dei locali</h1>
+        <p className="offers-page__sub">Sconti, novità stagionali e proposte speciali dai locali del Lazio.</p>
       </div>
 
       {loading ? (
@@ -40,17 +40,20 @@ export default function OffersPage() {
           {offers.map((promo) => (
             <Link
               key={promo.id}
-              href={`/restaurants/${promo.restaurantSlug}`}
+              href={promo.image ? `/offers/${promo.id}` : `/restaurants/${promo.restaurantSlug}`}
               className="offer-detail-card"
             >
               <div className="offer-detail-card__img-wrap">
                 <Image
-                  src={promo.restaurantImage}
-                  alt={promo.restaurantName}
+                  src={promo.image ?? promo.restaurantImage}
+                  alt={promo.title}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="offer-detail-card__img"
                 />
+                {!promo.image && promo.discount > 0 && (
+                  <span className="discount-badge">-{promo.discount}%</span>
+                )}
                 {promo.apeType && (
                   <span className="offer-detail-card__ape-badge">
                     {APE_LABEL[promo.apeType]}

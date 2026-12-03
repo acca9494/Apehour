@@ -95,6 +95,26 @@ export default function EventDetailPage() {
           <p className="event-detail__desc">{event.description}</p>
         </section>
 
+        {/* ── Gallery ── */}
+        {event.gallery && event.gallery.length > 0 && (
+          <section className="event-detail__section">
+            <h2>Galleria</h2>
+            <div className="event-detail__gallery">
+              {event.gallery.map((src, i) => (
+                <div key={i} className="event-detail__gallery-img-wrap">
+                  <Image
+                    src={src}
+                    alt={`${event.title} - foto ${i + 2}`}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 300px"
+                    className="event-detail__gallery-img"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ── Details ── */}
         <section className="event-detail__section">
           <h2>Dettagli</h2>

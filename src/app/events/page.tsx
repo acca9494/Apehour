@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getAllActiveEvents } from "@/lib/events/service";
@@ -10,24 +10,6 @@ const CATEGORIES = [
   "Festival", "Musica Live", "DJ Set", "Degustazione", "Speciale", "Cocktail",
   "Aperitivo", "Karaoke", "Quiz Night", "Silent Disco", "Stand-up Comedy", "Vinyl Night", "Workshop",
 ];
-const CITIES = ["Tutte le città", "Roma", "Ostia", "Fregene", "Ladispoli"];
-
-function PinIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z" />
-      <circle cx="12" cy="10" r="2.3" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
 
 function toggleCategory(list: string[], cat: string): string[] {
   return list.includes(cat) ? list.filter((c) => c !== cat) : [...list, cat];
@@ -35,35 +17,15 @@ function toggleCategory(list: string[], cat: string): string[] {
 
 export default function EventsPage() {
   const [activeCategories, setActiveCategories] = useState<string[]>([]);
-  const [activeCity, setActiveCity] = useState("Tutte le città");
-  const [cityDropdown, setCityDropdown] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [allEvents, setAllEvents] = useState<EventItem[]>([]);
-  const cityRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("apehour_city");
-      if (saved && CITIES.includes(saved)) setActiveCity(saved);
-    } catch {}
     getAllActiveEvents().then(setAllEvents).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!cityDropdown) return;
-    function handler(e: MouseEvent) {
-      if (cityRef.current && !cityRef.current.contains(e.target as Node)) {
-        setCityDropdown(false);
-      }
-    }
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [cityDropdown]);
-
   const filtered = allEvents.filter((e) => {
-    const matchesCategory = activeCategories.length === 0 || activeCategories.includes(e.category);
-    const matchesCity = activeCity === "Tutte le città" || e.location.split(",")[0]?.trim() === activeCity;
-    return matchesCategory && matchesCity;
+    return activeCategories.length === 0 || activeCategories.includes(e.category);
   });
 
   const groups: Array<{ category: string; events: typeof filtered }> = [];
@@ -75,42 +37,8 @@ export default function EventsPage() {
   return (
     <div className="events-page">
 
-      {/* City + category filter */}
+      {/* Category filter */}
       <div className="events-page__filters">
-        <div className="events-city-wrap" ref={cityRef}>
-          <button
-            type="button"
-            className="events-city-btn"
-            onClick={() => setCityDropdown((v) => !v)}
-            aria-expanded={cityDropdown}
-          >
-            <PinIcon className="events-city-btn__icon" aria-hidden="true" />
-            <span>{activeCity === "Tutte le città" ? activeCity : `${activeCity}, Italia`}</span>
-            <ChevronDownIcon
-              className={`events-city-btn__chevron${cityDropdown ? " events-city-btn__chevron--up" : ""}`}
-              aria-hidden="true"
-            />
-          </button>
-          {cityDropdown && (
-            <ul className="events-city-dropdown" role="listbox">
-              {CITIES.map((c) => (
-                <li key={c} role="option" aria-selected={c === activeCity}>
-                  <button
-                    type="button"
-                    className={`events-city-dropdown__item${c === activeCity ? " is-active" : ""}`}
-                    onClick={() => { setActiveCity(c); setCityDropdown(false); }}
-                  >
-                    {c !== "Tutte le città" && <PinIcon className="events-city-dropdown__icon" aria-hidden="true" />}
-                    {c}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <span className="events-page__filters-sep" aria-hidden="true" />
-
         <div className="events-page__categories">
           <button
             type="button"

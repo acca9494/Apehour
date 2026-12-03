@@ -497,6 +497,7 @@ CREATE TABLE public.events (
   category       TEXT        NOT NULL,
   description    TEXT,
   image_url      TEXT,
+  gallery_urls   TEXT[]      NOT NULL DEFAULT '{}',  -- immagini aggiuntive, mostrate sotto il contenuto nella pagina evento
 
   event_date     DATE        NOT NULL,
   event_end_date DATE,                       -- null = evento di un solo giorno
@@ -610,6 +611,8 @@ CREATE TABLE public.offers (
   discount       INTEGER     NOT NULL,
   ape_type       TEXT,                        -- 'vespa-sprint' | 'ape-plus' | 'bombo-queen'
   slot_ids       UUID[]      NOT NULL DEFAULT '{}',  -- id di availability_schedules collegati
+  image_url      TEXT,                        -- immagine propria della promozione (es. catalogo prodotti stagionali). NULL = usa la cover del locale
+  gallery_urls   TEXT[]      NOT NULL DEFAULT '{}',  -- immagini aggiuntive, mostrate in galleria nella pagina di dettaglio promozione
 
   is_active      BOOLEAN     NOT NULL DEFAULT TRUE,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),

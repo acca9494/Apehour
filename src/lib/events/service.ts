@@ -9,6 +9,7 @@ interface EventRow {
   category: string;
   description: string | null;
   image_url: string | null;
+  gallery_urls: string[] | null;
   event_date: string;
   event_end_date: string | null;
   start_time: string;
@@ -48,6 +49,7 @@ function mapRow(row: EventRow, restaurant?: { slug: string; name: string }): Eve
     date: formatEventDateLabel(row.event_date, row.event_end_date, row.start_time),
     location: row.location,
     image: row.image_url ?? "",
+    gallery: row.gallery_urls ?? [],
     category: row.category,
     price: row.price_label,
     ticketMode: row.ticket_mode,

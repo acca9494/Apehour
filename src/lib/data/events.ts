@@ -5,6 +5,7 @@ export type EventItem = {
   date: string;
   location: string;
   image: string;
+  gallery?: string[];
   category: string;
   price: string;
   ticketMode?: "paid" | "free" | "waitlist";
