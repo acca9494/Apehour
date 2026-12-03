@@ -6,6 +6,7 @@ import { getMyRestaurant, type RestaurantRow } from "@/lib/restaurants/service";
 import { slugify, todayInputValue } from "@/lib/utils";
 import { CalendarDropdown } from "@/components/ui/calendar-dropdown";
 import { ImageUploadField } from "@/components/ui/image-upload-field";
+import { ImageGalleryUploadField } from "@/components/ui/image-gallery-upload-field";
 import {
   listMyEvents,
   upsertEvent,
@@ -43,6 +44,7 @@ function emptyEvent(): EditingEvent {
     startTime: "18:00",
     location: "",
     image: "",
+    gallery: [],
     category: CATEGORIES[0]!,
     description: "",
     slug: "",
@@ -129,6 +131,7 @@ export function EventsManager() {
       startTime: time,
       location: e.location,
       image: e.image,
+      gallery: e.gallery ?? [],
       category: e.category,
       description: e.description,
       slug: e.slug,
@@ -317,9 +320,14 @@ export function EventsManager() {
               </span>
             </label>
             <ImageUploadField
-              label="Immagine evento"
+              label="Immagine evento (copertina)"
               value={editing.image}
               onChange={(dataUrl) => setEditing({ ...editing, image: dataUrl })}
+            />
+            <ImageGalleryUploadField
+              label="Galleria (facoltativa) — altre foto mostrate nella pagina evento"
+              value={editing.gallery ?? []}
+              onChange={(urls) => setEditing({ ...editing, gallery: urls })}
             />
             <label className="auth-form__label" style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
               Categoria

@@ -50,6 +50,8 @@ function mapMine(row: OfferRow): MerchantOffer {
     discount: row.discount,
     apeType: row.ape_type ?? undefined,
     slotIds: row.slot_ids ?? [],
+    image: row.image_url ?? undefined,
+    gallery: row.gallery_urls ?? [],
   };
 }
 
@@ -73,6 +75,8 @@ export async function upsertOffer(offer: MerchantOffer, restaurantId: string): P
     discount: offer.discount,
     ape_type: offer.apeType ?? null,
     slot_ids: offer.slotIds,
+    image_url: offer.image ?? null,
+    gallery_urls: offer.gallery ?? [],
   };
   // id generati dal form mock ("offer-<timestamp>") non sono UUID validi: se non è
   // un UUID vero, trattalo sempre come nuova offerta invece di un update per id.

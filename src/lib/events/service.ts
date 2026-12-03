@@ -73,6 +73,7 @@ export interface EventInput {
   startTime: string;
   location: string;
   image: string;
+  gallery?: string[];
   category: string;
   description: string;
   slug: string;
@@ -99,6 +100,7 @@ export async function upsertEvent(id: string | null, input: EventInput, restaura
     category: input.category,
     description: input.description,
     image_url: input.image,
+    gallery_urls: input.gallery ?? [],
     event_date: input.eventDate,
     event_end_date: input.eventEndDate || null,
     start_time: input.startTime,

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { fetchOffers, saveOffer, removeOffer, fetchAvailability } from "@/lib/merchant/service";
 import type { MerchantOffer, ApeType, DayConfig } from "@/lib/merchant/store";
 import { useAuth } from "@/lib/auth/context";
+import { ImageUploadField } from "@/components/ui/image-upload-field";
+import { ImageGalleryUploadField } from "@/components/ui/image-gallery-upload-field";
 
 const APE_LABEL: Record<ApeType, string> = {
   "vespa-sprint": "Vespa Sprint",
@@ -12,7 +14,7 @@ const APE_LABEL: Record<ApeType, string> = {
 };
 
 function emptyOffer(): MerchantOffer {
-  return { id: `offer-${Date.now()}`, title: "", description: "", discount: 10, apeType: undefined, slotIds: [] };
+  return { id: `offer-${Date.now()}`, title: "", description: "", discount: 10, apeType: undefined, slotIds: [], image: undefined, gallery: [] };
 }
 
 function toggleSlot(ids: string[], id: string): string[] {
@@ -107,6 +109,23 @@ export function OffersManager() {
                 placeholder="Descrivi l'offerta in poche righe…"
               />
             </label>
+            <div>
+              <ImageUploadField
+                label="Immagine promozione (facoltativa)"
+                value={editing.image ?? ""}
+                onChange={(url) => setEditing({ ...editing, image: url })}
+              />
+              <p style={{ fontSize: "0.78rem", opacity: 0.65, margin: "0.4rem 0 0" }}>
+                Usala per promozioni con locandina o catalogo prodotti (es. dolci di stagione). Se non carichi nulla, la card userà la copertina del locale e mostrerà la % di sconto.
+              </p>
+            </div>
+            {editing.image && (
+              <ImageGalleryUploadField
+                label="Galleria (facoltativa) — altre foto mostrate nella pagina di dettaglio"
+                value={editing.gallery ?? []}
+                onChange={(urls) => setEditing({ ...editing, gallery: urls })}
+              />
+            )}
             <label className="auth-form__label" style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
               Sconto %
               <input

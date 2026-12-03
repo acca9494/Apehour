@@ -51,6 +51,8 @@ export interface MerchantOffer {
   discount: number;
   apeType?: ApeType;
   slotIds: string[]; // id degli slot di disponibilità a cui si applica l'offerta
+  image?: string;     // immagine propria della promozione (es. catalogo prodotti). Assente = usa la cover del locale
+  gallery?: string[]; // altre immagini, mostrate nella pagina di dettaglio promozione
 }
 
 export interface OpeningHoursRow {
