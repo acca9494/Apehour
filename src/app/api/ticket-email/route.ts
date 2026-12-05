@@ -64,12 +64,12 @@ export async function POST(request: Request) {
 
   await sendTransactionalEmail({
     to: ticket.buyer_email,
-    subject: `Richiesta ricevuta — ${eventTitle}`,
+    subject: `In attesa di conferma — ${eventTitle}`,
     html: emailShell({
-      heading: "Richiesta ricevuta!",
+      heading: "Richiesta in attesa di conferma",
       bodyHtml:
         `<p style="margin:0 0 16px 0; font-size:15px; line-height:1.6; color:#49473D;">` +
-        `Ciao ${escapeHtml(ticket.buyer_name)}, abbiamo ricevuto la tua richiesta per <strong>${escapeHtml(eventTitle)}</strong>. Il locale confermerà la tua presenza a breve.` +
+        `Ciao ${escapeHtml(ticket.buyer_name)}, abbiamo ricevuto la tua richiesta per <strong>${escapeHtml(eventTitle)}</strong>. Non è ancora una conferma: il locale deve approvarla, e riceverai una seconda email non appena lo farà.` +
         `</p>` +
         `<table cellpadding="4" style="border-collapse:collapse; font-size:14px; color:#1A1915;">` +
         rows.map(([k, v]) => `<tr><td style="color:#7A7870; padding-right:12px;">${escapeHtml(k)}</td><td><strong>${escapeHtml(v)}</strong></td></tr>`).join("") +

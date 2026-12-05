@@ -208,6 +208,12 @@ export function EventsManager() {
       await updateTicketRequestStatus(id, "confirmed");
       setViewingList((prev) => prev.map((p) => (p.id === id ? { ...p, status: "confirmed" } : p)));
       if (expandedEventId) await refreshCount(expandedEventId);
+      // Fire-and-forget: non deve bloccare l'interfaccia se l'email fallisce.
+      fetch("/api/ticket-confirm-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId: id }),
+      }).catch(() => {});
     } finally {
       setUpdatingId(null);
     }
