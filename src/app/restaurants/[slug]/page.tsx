@@ -15,6 +15,9 @@ import { formatReviewCount } from "@/lib/utils";
 import { getServerT } from "@/lib/i18n/server";
 import { normalizeInstagram } from "@/lib/instagram";
 import { getActiveOffersForRestaurant } from "@/lib/offers/service.server";
+import { getUpcomingEventsForRestaurant } from "@/lib/events/service.server";
+import Image from "next/image";
+import Link from "next/link";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
@@ -35,10 +38,11 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
   const restaurant = await getRestaurantBySlug(slug);
   if (!restaurant) notFound();
 
-  const [similar, reviews, offers, t] = await Promise.all([
+  const [similar, reviews, offers, events, t] = await Promise.all([
     getSimilarRestaurants(restaurant.slug),
     getReviews(restaurant.id),
     getActiveOffersForRestaurant(restaurant.id),
+    getUpcomingEventsForRestaurant(restaurant.id),
     getServerT(),
   ]);
   const d = t.restaurantDetail;
@@ -117,6 +121,36 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
                     <h3>{offer.title}</h3>
                     {offer.description && <p>{offer.description}</p>}
                   </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* ── Prossimi eventi del locale ───────────────────────────── */}
+          {events.length > 0 && (
+            <section className="detail-block">
+              <h2>Prossimi eventi</h2>
+              <div className="detail-events-grid">
+                {events.map((event) => (
+                  <Link key={event.id} className="event-card" href={`/events/${event.slug}`}>
+                    <div className="event-card__image">
+                      <Image
+                        src={event.image}
+                        alt={event.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+                      />
+                      <span className="event-card__category">{event.category}</span>
+                    </div>
+                    <div className="event-card__body">
+                      <h3>{event.title}</h3>
+                      <p>{event.date} · {event.location}</p>
+                      <div className="event-card__footer">
+                        <strong>{event.priceLabel}</strong>
+                        <span className="event-card__cta">Vai all&apos;evento →</span>
+                      </div>
+                    </div>
+                  </Link>
                 ))}
               </div>
             </section>

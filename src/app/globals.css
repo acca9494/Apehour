@@ -4039,6 +4039,7 @@ main:has(.app-preview-page) ~ * { display: none !important; }
 .highlight-grid__full { grid-column: 1 / -1; }
 
 .detail-offers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.detail-events-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
 .detail-offer-card {
   background: var(--gold-soft);
   border: 1.5px solid var(--gold);
